@@ -4,7 +4,7 @@
  */
 import type { SiteContent } from '~/types/content'
 import type { Command, OutputBlock } from '~/types/terminal'
-import { containerCount, locationLine, profileByNetwork, serviceCount } from '~/utils/content'
+import { locationLine, profileByNetwork, serviceCount } from '~/utils/content'
 import { a, blank, figlet, kv, list, muted, text } from './blocks'
 
 /** The figlet and the host block; also the first thing on the page, so it is sync. */
@@ -21,7 +21,7 @@ export const neofetchBlocks = (content: SiteContent): OutputBlock[] => {
       { key: 'CPU', value: [host.cpu] },
       { key: 'Memory', value: [host.memory] },
       { key: 'Stack', value: [host.stack] },
-      { key: 'Services', value: [`${serviceCount(content.catalog)} in the catalog · ${containerCount(content.catalog)} containers`] }
+      { key: 'Services', value: [`${serviceCount(content.catalog)} in the catalog`] }
     ]),
     muted("Type 'help' for commands, or tap one below.")
   ]

@@ -109,7 +109,7 @@ The PDF is generated from this page by `make resume-pdf` (Playwright, print medi
 ### Not changing
 
 - The dark terminal aesthetic (Dracula since 2026-11-06), JetBrains Mono, the green prompt caret, the figlet.
-- Two containers (Nuxt SSR + Flask) deployed by GitHub Actions → ghcr.io → Watchtower. The Flask API is small; it stays because it is part of the catalog story and costs nothing.
+- Two containers (Nuxt SSR + Flask) deployed by GitHub Actions → ghcr.io → Argo CD Image Updater (k3s on the R630 since 2026-12-07). The Flask API is small; it stays because it is part of the catalog story and costs nothing.
 - `?cmd=` deep links.
 
 ## Quality bar

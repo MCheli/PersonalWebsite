@@ -1,6 +1,6 @@
 {
   "$comment": "Portfolio projects. Single source of truth for the terminal's `projects` command, the /projects page, the SSR crawler content and the Flask /projects endpoint. Order = display order; `featured` projects come first in summaries. `slug` is what `projects <slug>` and `open <slug>` accept. Keep descriptions factual; link to repos so the code speaks for itself.",
-  "updated": "2026-11-22",
+  "updated": "2026-12-07",
   "projects": [
     {
       "slug": "tallied",
@@ -58,16 +58,18 @@
     {
       "slug": "homelab",
       "name": "83RR PowerEdge homelab",
-      "tagline": "40 containers on a Dell R630 in my basement, as infrastructure-as-code.",
-      "description": "The server this site runs on. Docker Compose for everything, NGINX in front with Cloudflare origin certs and a LAN-only *.ops wildcard, Prometheus + Grafana + cAdvisor for metrics, OpenSearch + Fluent Bit for logs, Uptime Kuma and ntfy for alerting, and Dependency-Track fed by nightly SBOM scans of every running container. Deploys are GitHub Actions → ghcr.io → Watchtower; a weekly fresh-base rebuild and a Saturday security sweep keep images patched.",
+      "tagline": "A Dell R630 in my basement that runs this site and everything else I build, from manifests in git.",
+      "description": "The server this site runs on. In December 2026 it moved from Docker Compose to single-node Kubernetes (k3s): Argo CD deploys every app from a git repo, so what is merged is what runs, and a rollback is a reverted commit. Images build in GitHub Actions, Argo CD Image Updater rolls them out, and readiness probes decide when a new one takes traffic. Each app with a database gets its own Postgres under CloudNativePG. Backups go nightly to the NAS and to an encrypted off-site copy that is restore-tested every week. Cloudflare sits in front of the public sites, the admin tools never leave the home network, and Prometheus, Grafana, OpenSearch and Uptime Kuma send alerts to my phone. Claude Code agents handle the routine maintenance and a weekly security sweep, always through pull requests. The architecture, the decisions behind it and the security approach are written up at server.markcheli.com.",
       "highlights": [
-        "Pinned image digests, least-privilege compose (no Docker socket for app containers, capabilities dropped where possible)",
-        "Backups, post-reboot checklist and upgrade runbooks live in the repo",
+        "GitOps: the cluster is whatever the repo says, and undoing a change is a git revert",
+        "The linked repo holds the host config (backups, firewall, UPS) and the Compose setup the server ran on until December 2026",
         "Run `homelab` in the terminal for the full catalog"
       ],
       "stack": [
         "Ubuntu Server",
-        "Docker Compose",
+        "Kubernetes (k3s)",
+        "Argo CD",
+        "CloudNativePG",
         "NGINX",
         "Cloudflare",
         "Prometheus",
@@ -76,7 +78,7 @@
         "GitHub Actions"
       ],
       "repo": "https://github.com/MCheli/83rr-poweredge",
-      "url": "https://status.markcheli.com",
+      "url": "https://server.markcheli.com",
       "status": "active",
       "started": "2025-09",
       "featured": true
@@ -156,7 +158,7 @@
       "tagline": "Which CT clamp is the dryer? A web app that maps, calibrates and labels a whole-home energy meter.",
       "description": "Built around the CircuitSetup 6-channel ESP32 energy meter and Home Assistant. panel-tool covers what the upstream firmware doesn't: mapping each current transformer to a breaker, driving calibration, and printing a two-page wall reference for the panel. Ships an example ESPHome config for a 12-CT split-phase install.",
       "highlights": [
-        "Runs as a container on the homelab (energy.ops)",
+        "Runs on the homelab, reachable from the home network only",
         "CLI calibration scripts for people who'd rather script it"
       ],
       "stack": [
@@ -177,7 +179,7 @@
       "description": "A Python module of chart and layout primitives for an Epson TM-m30III receipt printer, plus a scheduled report: tasks for the day, calendar, finances from Tallied, weather, stocks, home energy from Home Assistant, server health, GitHub activity and a short AI summary.",
       "highlights": [
         "KPI cards, bar charts and sparklines rendered in ESC/POS",
-        "Runs as a container on the homelab (report.ops)"
+        "Runs on the homelab, reachable from the home network only"
       ],
       "stack": [
         "Python",

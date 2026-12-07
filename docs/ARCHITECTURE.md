@@ -8,7 +8,7 @@ How the code is put together and the rules that keep it that way. What the site 
 - **API** `api/`: Flask 3, flask-cors, requests, python-dotenv, gunicorn (2 workers in the image). Python 3.11 (`.python-version`, the image, CI). ruff for lint and format. `api/requirements.txt` is the pinned lockfile compiled from `requirements.in`.
 - **Content** `content/`: five JSON files and a JSON Schema per file. No database, no CMS.
 - **Scripts** `scripts/`: Python gates (`ledger_check.py`, `content_check.py`, `check_catalog.py`, `check_resume_pdf.py`) and Playwright scripts (`screenshot_tour.mjs`, `og_image.mjs`, `resume_pdf.mjs`, sharing `lib/browser.mjs`). Playwright is a frontend devDependency; the scripts resolve it from `frontend/node_modules`.
-- **Runtime**: two Docker images built from the repo root, deployed by Watchtower on the homelab R630. `docs/DEPLOYING.md`.
+- **Runtime**: two Docker images built from the repo root, deployed to the homelab R630's k3s cluster by Argo CD Image Updater (Watchtower until 2026-12-07). `docs/DEPLOYING.md` still describes the Watchtower path and needs a rewrite.
 
 ## Layout
 
