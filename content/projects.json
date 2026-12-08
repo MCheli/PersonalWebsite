@@ -145,6 +145,7 @@
         "Tailwind",
         "Docker"
       ],
+      "repo": "https://github.com/MCheli/knowledge",
       "url": "https://knowledge.markcheli.com",
       "demo": "https://knowledge-demo.markcheli.com",
       "status": "active",
