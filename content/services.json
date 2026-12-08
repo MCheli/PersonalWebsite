@@ -81,9 +81,10 @@
           "repo": "https://github.com/MCheli/energy-monitor"
         },
         {
-          "name": "homelab-mcp",
-          "description": "Remote MCP server: a claude.ai connector to my notes (Google sign-in)",
-          "repo": "https://github.com/MCheli/83rr-poweredge"
+          "name": "mcp-connectors",
+          "url": "https://mcp.markcheli.com",
+          "description": "Remote MCP servers: claude.ai connectors, one per app (notes, homelab control, messages, coding sessions), sharing one OAuth module (Google sign-in)",
+          "containers": ["mcp-directory", "session-dispatch", "imessage-mcp"]
         },
         {
           "name": "knowledge",
