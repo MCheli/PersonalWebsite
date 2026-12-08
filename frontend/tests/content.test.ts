@@ -81,7 +81,7 @@ describe('derived views', () => {
   })
 
   it('currentWork is the entry with no endDate; previousWork is the rest', () => {
-    expect(currentWork(content.resume)?.position).toBe('Director, Product Operations & Strategy')
+    expect(currentWork(content.resume)?.position).toBe('Senior Director, Product Operations & Strategy')
     expect(previousWork(content.resume)).toHaveLength(content.resume.work.length - 1)
   })
 

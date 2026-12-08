@@ -43,7 +43,7 @@ describe('JSON-LD', () => {
     const p = personJsonLd(content.resume)
     expect(p['@type']).toBe('Person')
     expect(p.name).toBe(content.resume.basics.name)
-    expect(p.jobTitle).toBe('Director, Product Operations & Strategy')
+    expect(p.jobTitle).toBe('Senior Director, Product Operations & Strategy')
     expect(p.worksFor).toEqual({ '@type': 'Organization', name: content.resume.work[0]!.name, url: 'https://www.onshape.com' })
     expect(p.address.addressLocality).toBe('Ashland')
     expect(p.address.addressRegion).toBe('MA')
@@ -70,13 +70,13 @@ describe('JSON-LD', () => {
   it('jobTitle comes from the current role, falling back to the label', () => {
     const c = cloneContent()
     c.resume.work = []
-    expect(jobTitle(c.resume)).toBe('Director, Product Operations & Strategy')
+    expect(jobTitle(c.resume)).toBe('Senior Director, Product Operations & Strategy')
   })
 })
 
 describe('page head', () => {
   it('title and description derive from resume.json basics', () => {
-    expect(siteTitle(content.resume)).toBe('Mark Cheli — Director, Product Operations & Strategy · Onshape (PTC)')
+    expect(siteTitle(content.resume)).toBe('Mark Cheli — Senior Director, Product Operations & Strategy · Onshape (PTC)')
     const head = pageHead(content.resume, { path: '/' })
     expect(head.title).toBe(siteTitle(content.resume))
     expect(head.meta).toContainEqual({ name: 'description', content: content.resume.basics.summary })

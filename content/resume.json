@@ -3,7 +3,7 @@
   "$comment": "JSON Resume (jsonresume.org) format. Single source of truth for the `resume` command, the /resume page, the printable PDF and the Flask /resume endpoint. Keep it factual: no phone, no street address. Edit this file, run `make resume-pdf`, commit both.",
   "basics": {
     "name": "Mark Cheli",
-    "label": "Director, Product Operations & Strategy · Onshape (PTC)",
+    "label": "Senior Director, Product Operations & Strategy · Onshape (PTC)",
     "email": "mpcheli7@gmail.com",
     "url": "https://www.markcheli.com",
     "summary": "Onshape is the world's fastest-growing CAD platform, cloud-native from the first line of code, and I run its Product Operations & Strategy team: the part of the product org that helps work out where to go next, keeps everyone pointed that way, and says how it went. AI runs through most of that now, in the tools R&D builds with and in the Claude rollout across the Onshape organization, which I look after. Thirteen years at PTC, intern to director, a lot of roles, all of them with a software engineer underneath. Code still gets written when something needs building, product features included. The through-line is making things: software, welding, 3D printing, three old trucks. This site runs on a server in my basement, next to the apps I've built for myself.",
@@ -29,17 +29,26 @@
     {
       "name": "Onshape (PTC)",
       "location": "Boston, MA",
-      "position": "Director, Product Operations & Strategy",
+      "position": "Senior Director, Product Operations & Strategy",
       "url": "https://www.onshape.com",
-      "startDate": "2022-01",
+      "startDate": "2026-11",
       "summary": "Product Operations & Strategy is the connective tissue of the Onshape product org: the strategy and analysis that feed decisions about where the product goes, the planning cycle that turns them into work, the analytics that say how it's going, and the programs that cut across every team. The remit grows every year; AI tooling for R&D and the Onshape-wide Claude rollout are its newest parts.",
       "highlights": [
         "AI: how Onshape builds with it. Tooling and guidelines for R&D, and the Claude rollout, governance and budget across the Onshape organization.",
         "Strategy, planning and analytics: the analysis behind product decisions, the planning cycle, and the product analytics and data warehouse underneath both.",
         "Cross-cutting programs, localization and legal among them, and product management for the tools the org runs on.",
-        "Software engineering when something needs building, product features and tooling alike. Thirteen years at PTC, intern to director, across engineering, product and operations roles.",
-        "2022: interim head of business operations for the Onshape business unit."
+        "Software engineering when something needs building, product features and tooling alike. Thirteen years at PTC, intern to director, across engineering, product and operations roles."
       ]
+    },
+    {
+      "name": "Onshape (PTC)",
+      "location": "Boston, MA",
+      "position": "Director, Product Operations & Strategy",
+      "url": "https://www.onshape.com",
+      "startDate": "2022-01",
+      "endDate": "2026-11",
+      "summary": "The same team, under the Director title. In 2022 I was also interim head of business operations for the Onshape business unit.",
+      "highlights": []
     },
     {
       "name": "PTC",
