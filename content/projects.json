@@ -1,6 +1,6 @@
 {
   "$comment": "Portfolio projects. Single source of truth for the terminal's `projects` command, the /projects page, the SSR crawler content and the Flask /projects endpoint. Order = display order; `featured` projects come first in summaries. `slug` is what `projects <slug>` and `open <slug>` accept. Keep descriptions factual; link to repos so the code speaks for itself.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "projects": [
     {
       "slug": "tallied",
@@ -127,6 +127,28 @@
       "demo": "https://cookbook-demo.markcheli.com",
       "status": "active",
       "started": "2025-05",
+      "featured": true
+    },
+    {
+      "slug": "knowledge",
+      "name": "Knowledge",
+      "tagline": "A reader and editor for the Markdown notes that serve as my extended memory.",
+      "description": "My notes vault (people, places, projects, systems and a daily diary, much of it written by AI assistants) stays plain Markdown files, synced to Obsidian. Knowledge indexes it into SQLite full-text search on start, keeps the index live as files change, and puts a phone-first reader, editor and 3D link graph on top. Saves go through basic-memory, the one tool that writes the vault, so the app never edits the files behind anyone's back. The public demo runs the same image on a made-up vault that rebuilds every night.",
+      "highlights": [
+        "FastAPI + SQLite FTS5 + Vue 3, Google sign-in, installable on the home screen",
+        "Public demo with a fictional person's notes, editable and reset nightly"
+      ],
+      "stack": [
+        "FastAPI",
+        "SQLite",
+        "Vue 3",
+        "Tailwind",
+        "Docker"
+      ],
+      "url": "https://knowledge.markcheli.com",
+      "demo": "https://knowledge-demo.markcheli.com",
+      "status": "active",
+      "started": "2026-11",
       "featured": true
     },
     {

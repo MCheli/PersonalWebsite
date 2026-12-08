@@ -1,6 +1,6 @@
 {
   "$comment": "Homelab service catalog. Single source of truth for the terminal's `homelab` command, the SSR crawler content, and the Flask /services endpoint (identity comes from resume.json). Since the 2026-12-07 move to k3s, `name` must match a workload Argo CD deploys from MCheli/homelab-k8s (a Deployment, StatefulSet, DaemonSet, CloudNativePG cluster or Helm-chart Application, or a sidecar container in one) unless `containers` lists the real workload names (empty when the entry is not a workload, e.g. a repo) or `external` is true (runs on other hardware, proxied by the R630). scripts/check_catalog.py diffs this file against a homelab-k8s checkout; the compose files left in 83rr-poweredge are rollback copies and are not read.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "host": {
     "name": "83rr-poweredge",
     "displayName": "83RR PowerEdge",
@@ -88,6 +88,11 @@
         {
           "name": "knowledge",
           "description": "Private web reader for my notes (Google sign-in)"
+        },
+        {
+          "name": "knowledge-demo",
+          "url": "https://knowledge-demo.markcheli.com",
+          "description": "Live demo of Knowledge: a made-up person's notes, editable, rebuilt every night"
         },
         {
           "name": "homelab-infra",
