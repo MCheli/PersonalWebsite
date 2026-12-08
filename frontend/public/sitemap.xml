@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Pages plus one ?cmd= entry per command the registry marks deepLink: true.
-     tests/seo.test.ts fails if this list and commands/registry.ts disagree. -->
+<!-- The pages only. /?cmd=<name> deep links run the command in the browser after load, so
+     their server-rendered HTML is the home page's and their canonical is /; listing them
+     would hand crawlers duplicates of /. tests/seo.test.ts holds this list. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.markcheli.com/</loc>
@@ -21,45 +22,5 @@
     <loc>https://www.markcheli.com/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
-  </url>
-  <url>
-    <loc>https://www.markcheli.com/?cmd=help</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://www.markcheli.com/?cmd=about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.markcheli.com/?cmd=resume</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.markcheli.com/?cmd=projects</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.markcheli.com/?cmd=services</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.markcheli.com/?cmd=now</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://www.markcheli.com/?cmd=contact</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.markcheli.com/?cmd=neofetch</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
   </url>
 </urlset>

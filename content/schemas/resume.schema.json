@@ -47,6 +47,12 @@
           "type": "string",
           "description": "Write a short 2-3 sentence biography about yourself"
         },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 155,
+          "description": "Site extension: the one-line meta and og:description, short enough that search results show it whole"
+        },
         "location": {
           "type": "object",
           "additionalProperties": true,

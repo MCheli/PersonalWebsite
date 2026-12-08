@@ -94,7 +94,7 @@ export interface Command {
   /** Shown by `help <cmd>`; e.g. "projects [all | <slug>]". */
   usage?: string
   longDescription?: string
-  /** Listed in sitemap.xml as /?cmd=<name>. */
+  /** Runs from /?cmd=<name> (not in the sitemap: the canonical of a deep link is /). */
   deepLink?: boolean
   /** Captured by the screenshot tour. */
   tour?: boolean

@@ -19,7 +19,7 @@ Nuxt 4 SSR terminal on `/` (plus `/resume`, `/projects` and `/privacy` as readab
 - A requirement is done only with evidence: a test on the real code path and, for anything visible, a capture from `make tour`. Update `docs/requirements/ledger.yaml` in the same commit as the work.
 - Nothing fake. No invented system facts ("Last login", "Status: Operational", fake `ls` sizes) and no success message for something that did not happen (`message` prints "Sent" only on a 2xx from the API).
 - The resume carries email, city and public profile links only. No phone, no street address, no compensation.
-- Commands live in `frontend/commands/registry.ts` only. `help`, Tab completion, the sitemap and the tour derive from it; nothing is special-cased outside it. A new command also goes in `frontend/commands/registry.json` (a test fails until it does) and, if `deepLink: true`, in `frontend/public/sitemap.xml`.
+- Commands live in `frontend/commands/registry.ts` only. `help`, Tab completion and the tour derive from it; nothing is special-cased outside it. A new command also goes in `frontend/commands/registry.json` (a test fails until it does). The sitemap lists pages only: a `/?cmd=` deep link runs in the browser and its canonical is `/`.
 - Output is structured blocks (`frontend/types/terminal.ts`), never padded `pre` text or HTML strings. Links are real anchors.
 - Keep the terminal personality: dark, JetBrains Mono, green prompt, the figlet on wide screens. Do not add a blog, analytics, a database, light mode.
 - `make pre-commit` passes before every commit. Visible changes re-run `make tour` and commit the captures. `resume.json` changes re-run `make resume-pdf` (and `make og-image` when basics change) and commit the outputs; CI fails when the PDF is older than the resume.
@@ -63,6 +63,7 @@ frontend/                    Nuxt 4 SSR (Nuxt 3 directory layout); content/ → 
   types/                     terminal.ts (OutputBlock, Command, CommandContext) · content.ts (the five files)
   utils/                     content.ts (loadContent + derived views) · seo.ts · jsonld.ts · api.ts · figlet.ts
   tests/                     vitest specs · public/ og.png, sitemap.xml, robots.txt, the resume PDF + sidecar
+  server/routes/             llms.txt, llms-full.txt (built from content/ by utils/llms.ts)
 api/                         app.py (Flask), test_app.py, Dockerfile; content/ → ../content (symlink)
 scripts/                     ledger_check.py · content_check.py · check_catalog.py · check_resume_pdf.py
                              screenshot_tour.mjs · og_image.mjs · resume_pdf.mjs · lib/browser.mjs · tests/

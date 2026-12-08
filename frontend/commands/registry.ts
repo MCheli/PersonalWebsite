@@ -1,6 +1,6 @@
 /**
  * The command registry: the only list of commands the site has.
- * `help`, tab completion, `help <cmd>`, the sitemap and the screenshot tour
+ * `help`, tab completion, `help <cmd>`, deep links and the screenshot tour
  * all derive from this array. Adding a command means adding it here and
  * updating commands/registry.json (a test fails until you do).
  */

@@ -12,8 +12,7 @@ const location = locationLine(resume)
 useHead({
   ...pageHead(content.resume, {
     path: '/resume',
-    title: 'Resume',
-    description: `Resume of ${basics.name}, ${basics.label}. ${basics.summary}`
+    title: 'Resume'
   }),
   script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(resumeJsonLd(resume)) }]
 })

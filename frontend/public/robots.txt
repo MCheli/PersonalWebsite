@@ -1,7 +1,48 @@
 # markcheli.com — Mark Cheli's personal site.
-# Everything public is welcome to search engines and AI crawlers.
+# Everything public is welcome to search engines and AI crawlers. The named groups
+# say so explicitly to the crawlers that look for a group of their own first.
+# A summary for language models: /llms.txt (the full text: /llms-full.txt).
 
 User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://www.markcheli.com/sitemap.xml
