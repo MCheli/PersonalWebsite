@@ -25,7 +25,7 @@ requirements:
     priority: p0
     visible: true
     done_means:
-      - "On / at 390px and 1440px, before any command, the page shows Mark's name, 'Director, Product Operations & Strategy' and 'Onshape' as visible text (not only in the sr-only block), and not the basics.summary bio (Mark, 2026-11-28: start with the name; the bio lives in `about`, `/resume` and the sr-only block)."
+      - "On / at 390px and 1440px, before any command, the page shows Mark's name, 'Senior Director, Product Operations & Strategy' and 'Onshape' as visible text (not only in the sr-only block), and not the basics.summary bio (Mark, 2026-11-28: start with the name; the bio lives in `about`, `/resume` and the sr-only block)."
       - "The text is server-rendered: curl of / contains it."
     status: done
     evidence:

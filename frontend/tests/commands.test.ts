@@ -75,7 +75,8 @@ describe('resume', () => {
 
   it('formats date ranges from YYYY-MM', async () => {
     const text = await runText('resume')
-    expect(text).toContain('Jan 2022 – present')
+    expect(text).toContain('Nov 2026 – present')
+    expect(text).toContain('Jan 2022 – Nov 2026')
     expect(text).toContain('Feb 2021 – Jan 2022')
   })
 
