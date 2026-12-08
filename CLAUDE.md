@@ -1,6 +1,6 @@
 # markcheli.com — Mark Cheli's personal site
 
-Nuxt 4 SSR terminal on `/` (plus `/resume`, `/projects` and `/privacy` as readable pages) and a small Flask API, both reading the JSON files in `content/`. Two containers on the homelab, deployed by GitHub Actions → ghcr.io → Watchtower. Personal site, not a product. The terminal is the personality; the job is that a hiring manager on a phone learns who Mark is, what he built and how to reach him in under a minute, without the site ever reading as a job search.
+Nuxt 4 SSR terminal on `/` (plus `/resume`, `/projects` and `/privacy` as readable pages) and a small Flask API, both reading the JSON files in `content/`. Two containers on the homelab's k3s cluster, deployed by GitHub Actions → ghcr.io → Argo CD Image Updater (Watchtower until 2026-12-07; `docs/DEPLOYING.md` still describes that path). Personal site, not a product. The terminal is the personality; the job is that a hiring manager on a phone learns who Mark is, what he built and how to reach him in under a minute, without the site ever reading as a job search.
 
 ## Read first
 

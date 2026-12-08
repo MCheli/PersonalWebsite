@@ -182,7 +182,7 @@ requirements:
     priority: p0
     visible: true
     done_means:
-      - "`services` (alias `homelab`) renders every category and service from content/services.json with counts derived from the data: a header line with the host name, service and container counts and the hardware; each category as a heading with a rule; one row per service with the name (a cyan link when it has a url, plain when it does not), the description in the muted colour beside it and repo/notes on a second muted line; a summary of counts per category; the hint 'Type a service name (plex, grafana, tallied-demo…) to open it.'"
+      - "`services` (alias `homelab`) renders every category and service from content/services.json with counts derived from the data: a header line with the host name, the service count and the hardware; each category as a heading with a rule; one row per service with the name (a cyan link when it has a url, plain when it does not), the description in the muted colour beside it and repo/notes on a second muted line; a summary of counts per category; the hint 'Type a service name (plex, grafana, tallied-demo…) to open it.'"
       - "At 390px each row stacks (name, description, detail) with no horizontal scroll; at 1440px the rows are a two-column grid with a fixed name column so every category lines up."
     status: done
     evidence:
@@ -199,6 +199,7 @@ requirements:
       - "2026-11-05: implemented (frontend rebuild); screenshot pending tour."
       - "2026-11-05: closed after the merge; tour captures from `make tour` at 390px/1440px; SSR checks in scripts/tests/test_ssr.py run against the built server."
       - "2026-11-06: `services` is the primary name again and `homelab` the alias (Mark: 'the services command that showed all the stuff on the server — I used that a lot — bring it back'); the chip, help, sitemap (?cmd=services) and the tour capture (cmd-services, cmd-homelab removed) follow. Output reworked as a `table` block (commands/services.ts, TerminalOutput.vue): host/counts/hardware header, category headings with rules, one row per service, summary, hint."
+      - "2026-12-07: container counts dropped from the header, `neofetch` and the SSR homelab paragraph: the server moved from Docker Compose to k3s, so a container count no longer describes it and would go stale. Catalog copy updated for the move (Argo CD, CloudNativePG, the edge; Watchtower removed); captures re-taken."
   - id: SHOW-007
     title: now command
     job: show

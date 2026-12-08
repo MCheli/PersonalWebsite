@@ -159,14 +159,6 @@ export const publicServices = (catalog: Catalog): Service[] =>
     .flatMap(c => c.services)
     .filter(s => s.url !== undefined && !s.lanOnly)
 
-/** Count of Docker containers the catalog describes, honouring `containers` and `external`. */
-export const containerCount = (catalog: Catalog): number =>
-  allServices(catalog).reduce((sum, s) => {
-    if (s.external) return sum
-    if (s.containers !== undefined) return sum + s.containers.length
-    return sum + 1
-  }, 0)
-
 export const serviceCount = (catalog: Catalog): number => allServices(catalog).length
 
 export const featuredFirst = (projects: ProjectsFile): Project[] =>
