@@ -44,7 +44,7 @@ Other targets you will reach for:
 | `make tour` | every route and command at 390px and 1440px into `artifacts/screens/`; fails on horizontal overflow |
 | `make og-image` | regenerates `frontend/public/og.png` from `content/` (commit it) |
 | `make resume-pdf` | prints `/resume` to `frontend/public/Mark-Cheli-Resume.pdf` + sidecar (commit both) |
-| `make catalog-check` | diffs `services.json` against the live homelab compose file and checks public URLs (`CATALOG_ARGS="--no-urls"` offline) |
+| `make catalog-check` | diffs `services.json` against a homelab-k8s checkout (skipped without one) and checks public URLs (`CATALOG_ARGS="--no-urls"` offline) |
 
 Playwright uses `$PLAYWRIGHT_CHROME`, else `/usr/bin/google-chrome`, else its bundled Chromium (`cd frontend && npx playwright install chromium`).
 

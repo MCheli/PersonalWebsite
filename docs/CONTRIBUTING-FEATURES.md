@@ -24,7 +24,7 @@ make tour                                     # artifacts/screens/<name>/{mobile
 make chip-tap                                 # artifacts/screens/chip-tap/{t100,t300,t1200}.png: the services chip tapped at 390px
 make og-image / make resume-pdf               # regenerate the committed assets from content/
 make check-resume-pdf                         # resume.json vs the PDF sidecar (CI runs it)
-make content-check / make catalog-check       # schemas + rules / compose diff + URLs (CATALOG_ARGS="--no-urls" offline)
+make content-check / make catalog-check       # schemas + rules / homelab-k8s diff + URLs (CATALOG_ARGS="--no-urls" offline)
 make ledger-check                             # validate the ledger
 make pre-commit                               # the CI test job's list
 ```
@@ -67,10 +67,10 @@ Only if `docs/PRODUCT.md` lists it in the command table; add it there first.
 
 ## 4. Sync the homelab catalog
 
-When a container is added to or removed from `MCheli/83rr-poweredge`, the Monday `catalog-drift` job fails and emails Mark. To fix it:
+When an app is added to or removed from `MCheli/homelab-k8s` (what Argo CD deploys on the R630 since 2026-12-07), run the check where a checkout of that private repo exists (the Mac mini: `git -C ~/repos/homelab-k8s pull` first). CI cannot read it, so CI and the Monday `catalog-drift` job only check URLs. To fix drift:
 
-1. `make catalog-check` (or `CATALOG_ARGS="--offline ../83rr-poweredge --no-urls"` with a local checkout) prints which containers are missing from the catalog and which catalog entries no longer exist.
-2. Edit `content/services.json`. A service's `name` must equal the `container_name`; a service made of several containers lists them in `containers: [...]`; a non-container entry (a repo) uses `containers: []`; a service on other hardware proxied by the R630 sets `external: true`; a container defined in another compose file names it in `compose`. `url` for anything public, `lanOnly: true` for anything that is not, `checkPath` (e.g. `/health`) when the root of `url` is not a page so the liveness check probes something that answers 200, `description` one line, `repo` when the code is public. Set `updated`.
+1. `make catalog-check` (or `CATALOG_ARGS="--k8s ../homelab-k8s --no-urls"`) prints which workloads are missing from the catalog and which catalog entries Argo CD no longer deploys.
+2. Edit `content/services.json`. A service's `name` must equal a k3s workload name in homelab-k8s (Deployment, StatefulSet, DaemonSet, CloudNativePG cluster, Helm-chart Application, or a sidecar container); a service made of several workloads lists them in `containers: [...]`; a non-workload entry (a repo) uses `containers: []`; a service on other hardware proxied by the R630 sets `external: true`. A workload Mark keeps off the site goes in `NOT_SHOWN` in `scripts/check_catalog.py`, on his say-so. `url` for anything public, `lanOnly: true` for anything that is not, `checkPath` (e.g. `/health`) when the root of `url` is not a page so the liveness check probes something that answers 200, `description` one line, `repo` when the code is public. Set `updated`.
    A container Mark wants kept off the public site (a private household service) goes in `NOT_SHOWN` in `scripts/check_catalog.py`, with the date and why, instead of in `services.json`. Only on his say-so.
 3. `make content-check`, `make catalog-check`, `make test-frontend` (`tests/commands.test.ts` renders every category and counts from the data; `scripts/tests/test_check_catalog.py` runs the diff on fixtures).
 4. `make build && make tour`; commit `artifacts/screens/cmd-services/`, `cmd-neofetch/` (container count) and `cmd-contact/` (public services).

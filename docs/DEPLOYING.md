@@ -49,4 +49,4 @@ curl -fsS https://flask.markcheli.com/health
 curl -fsS https://flask.markcheli.com/resume | head -c 200
 ```
 
-The Monday `catalog-drift` CI job then keeps checking that `content/services.json` still matches the compose file and that the public URLs answer.
+The Monday `catalog-drift` CI job then keeps checking that the public URLs answer; whether `content/services.json` still matches what Argo CD deploys is `make catalog-check` on the Mac mini (it reads `~/repos/homelab-k8s`, which CI cannot).
