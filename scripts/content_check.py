@@ -16,7 +16,8 @@ list `$comment`, so that key is dropped before validation (it is documentation).
 
 Extra rules the schemas cannot express:
   - project slugs are unique; service names are unique across categories
-  - every project `repo` is https://github.com/MCheli/<repo>
+  - a project's `repo`, when it has one, is https://github.com/MCheli/<repo> (a private
+    repo, such as knowledge, is left out and the project links its live site and demo)
   - dates: `updated` is YYYY-MM-DD; `started`, work/education/certificate dates are
     YYYY or YYYY-MM (YYYY-MM-DD also accepted, per JSON Resume)
   - resume meta.lastModified is a real calendar date; basics.email looks like an email
@@ -102,7 +103,7 @@ def rule_problems(contents: dict[str, dict]) -> list[str]:
         out.append(f"projects.json: duplicate slug {slug!r}")
     for p in projects:
         label = f"projects[{p.get('slug')}]"
-        if not GITHUB_REPO_RE.match(str(p.get("repo", ""))):
+        if "repo" in p and not GITHUB_REPO_RE.match(str(p["repo"])):
             out.append(f"projects.json: {label}.repo must be https://github.com/MCheli/<repo>")
         out += check_partial_dates("projects.json", label, p, ("started",))
 
