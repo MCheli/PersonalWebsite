@@ -5,7 +5,6 @@
  * (sr-only), never display:none, so it stays in the accessibility tree too.
  */
 import {
-  containerCount,
   content,
   dateRange,
   featuredFirst,
@@ -82,8 +81,8 @@ const location = locationLine(resume)
     <h2>Homelab: {{ catalog.host.displayName }}</h2>
     <p>
       This site is served from a {{ catalog.host.hardware }} ({{ catalog.host.cpu }}, {{ catalog.host.memory }},
-      {{ catalog.host.os }}) running {{ serviceCount(catalog) }} services in {{ containerCount(catalog) }} Docker
-      containers across {{ catalog.categories.length }} categories. {{ catalog.host.stack }}.
+      {{ catalog.host.os }}) running {{ serviceCount(catalog) }} services across
+      {{ catalog.categories.length }} categories. {{ catalog.host.stack }}.
       <template v-if="catalog.host.repo">Infrastructure as code: <a :href="catalog.host.repo">{{ catalog.host.repo }}</a>.</template>
     </p>
     <section v-for="category in catalog.categories" :key="category.id" :aria-label="category.title">

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   ContentError,
-  containerCount,
   content,
   currentWork,
   dateRange,
@@ -61,21 +60,6 @@ describe('content loading', () => {
 })
 
 describe('derived views', () => {
-  it('containerCount honours containers[] and external', () => {
-    const c = cloneContent()
-    c.catalog.categories = [{
-      id: 'x',
-      title: 'X',
-      services: [
-        { name: 'a' },
-        { name: 'b', external: true },
-        { name: 'c', containers: [] },
-        { name: 'd', containers: ['d1', 'd2'] }
-      ]
-    }]
-    expect(containerCount(c.catalog)).toBe(3)
-  })
-
   it('publicServices excludes LAN-only categories and services and url-less entries', () => {
     const names = publicServices(content.catalog).map(s => s.name)
     expect(names).toContain('plex')
