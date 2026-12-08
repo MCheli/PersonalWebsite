@@ -50,7 +50,7 @@ Only if `docs/PRODUCT.md` lists it in the command table; add it there first.
 2. Import it in `frontend/commands/registry.ts` and add it to `commands` at its place in the `help` order.
 3. `frontend/commands/registry.json`: add the name to `tour` and/or `deepLink` in registry order. `tests/registry.test.ts` fails until the file matches.
 4. `tests/registry.test.ts`: add the name to `EXPECTED` (the help order from `PRODUCT.md`).
-5. If `deepLink`: add `<url><loc>https://www.markcheli.com/?cmd=<name></loc>…</url>` to `frontend/public/sitemap.xml` (`tests/seo.test.ts` compares the two).
+5. `deepLink` makes `/?cmd=<name>` run it (the tour uses that). It does not go in the sitemap: the deep link's canonical is `/`.
 6. Tests in `frontend/tests/commands.test.ts`: what it prints for a plain call, for each argument shape, and for a bad argument; use `makeContext()` from `tests/helpers.ts`, `blocksText` and `blockHrefs` from `commands/blocks.ts`, and `cloneContent()` when the test changes a content value and expects to see it. An interactive command gets a flow test like `tests/message.test.ts` (answers through `terminal.run`, Ctrl+C, never success without the API's 2xx).
 7. If it calls the API: add the call to `utils/api.ts` and `CommandContext`, and the endpoint per section 6.
 8. `make tour` (or `make tour TOUR_ARGS="cmd-<name>"`) when `tour: true`; commit `artifacts/screens/cmd-<name>/{mobile,desktop}.png`.
@@ -83,7 +83,7 @@ Only when `docs/PRODUCT.md` has a section for it.
 
 1. `frontend/pages/<name>.vue`. Read through `content` from `utils/content.ts`; `useHead(pageHead(content.resume, { path, title, description }))` from `utils/seo.ts`; JSON-LD through `utils/jsonld.ts` if the page is about Mark. Use the CSS variables in `assets/css/terminal.css`; one breakpoint, 640px; a `@media print` block if the page is meant to be printed.
 2. Link it from `frontend/layouts/default.vue` and, if a command should point at it, from that command.
-3. `frontend/public/sitemap.xml` and `tests/seo.test.ts` (`lists the three pages`, `has no other entries`).
+3. `frontend/public/sitemap.xml` and `tests/seo.test.ts` (`lists the four pages`, `has no other entries`), and a link in `utils/llms.ts` (`tests/llms.test.ts`).
 4. `scripts/screenshot_tour.mjs`: add the route to the capture list; `scripts/tests/test_ssr.py`: fetch it from the built server and assert the content it must carry without JavaScript.
 5. `make build && make tour`; commit `artifacts/screens/<name>/`. Ledger entry with `visible: true`.
 

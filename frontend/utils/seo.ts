@@ -24,7 +24,7 @@ export interface HeadInput {
 
 export const siteTitle = (resume: Resume): string => `${resume.basics.name} — ${resume.basics.label}`
 
-export const siteDescription = (resume: Resume): string => resume.basics.summary
+export const siteDescription = (resume: Resume): string => resume.basics.description
 
 export const pageHead = (resume: Resume, page: PageSeo): HeadInput => {
   const base = siteUrl(resume)

@@ -56,7 +56,7 @@ const requireString = (file: string, value: unknown, path: string): string => {
 export const validateResume = (raw: unknown): Resume => {
   const file = 'resume.json'
   const root = requireKeys(file, raw, ['basics', 'work', 'education', 'skills', 'meta'])
-  const basics = requireKeys(file, root.basics, ['name', 'label', 'email', 'url', 'summary', 'location', 'profiles'], 'basics.')
+  const basics = requireKeys(file, root.basics, ['name', 'label', 'email', 'url', 'summary', 'description', 'location', 'profiles'], 'basics.')
   requireKeys(file, basics.location, ['city', 'region', 'countryCode'], 'basics.location.')
   requireArray(file, basics.profiles, 'basics.profiles').forEach((p, i) =>
     requireKeys(file, p, ['network', 'url'], `basics.profiles[${i}].`)

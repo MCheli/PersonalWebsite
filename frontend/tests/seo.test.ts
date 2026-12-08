@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { deepLinkCommands } from '~/commands/registry'
 import { content, siteUrl } from '~/utils/content'
 import { homeJsonLd, jobTitle, personJsonLd, resumeJsonLd } from '~/utils/jsonld'
 import { OG_IMAGE_PATH, pageHead, siteTitle } from '~/utils/seo'
@@ -19,22 +18,29 @@ describe('sitemap.xml and robots.txt', () => {
     expect(locs).toContain(`${base}/privacy`)
   })
 
-  it('lists exactly the registry deepLink commands as ?cmd= entries', () => {
-    const cmds = locs
-      .filter(l => l.includes('?cmd='))
-      .map(l => decodeURIComponent(l.split('?cmd=')[1]!))
-      .sort()
-    expect(cmds).toEqual([...deepLinkCommands()].sort())
+  it('has no ?cmd= entries: deep links run in the browser and their canonical is /', () => {
+    expect(locs.filter(l => l.includes('?'))).toEqual([])
   })
 
   it('has no other entries', () => {
-    expect(locs).toHaveLength(4 + deepLinkCommands().length)
+    expect(locs).toHaveLength(4)
   })
 
   it('robots.txt allows everything and points at the sitemap', () => {
     expect(robots).toMatch(/User-agent: \*\s+Allow: \//)
     expect(robots).not.toMatch(/Disallow: \/\S/)
     expect(robots).toContain(`Sitemap: ${base}/sitemap.xml`)
+  })
+
+  it('robots.txt names the search and AI crawlers, each allowed everything', () => {
+    const groups = robots.split(/\n\s*\n/).map(g => g.trim())
+    for (const bot of [
+      'Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User',
+      'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Applebot', 'Applebot-Extended', 'Google-Extended'
+    ]) {
+      expect(groups).toContain(`User-agent: ${bot}\nAllow: /`)
+    }
+    expect(robots).not.toMatch(/Disallow/)
   })
 })
 
@@ -79,7 +85,9 @@ describe('page head', () => {
     expect(siteTitle(content.resume)).toBe('Mark Cheli — Senior Director, Product Operations & Strategy · Onshape (PTC)')
     const head = pageHead(content.resume, { path: '/' })
     expect(head.title).toBe(siteTitle(content.resume))
-    expect(head.meta).toContainEqual({ name: 'description', content: content.resume.basics.summary })
+    expect(head.meta).toContainEqual({ name: 'description', content: content.resume.basics.description })
+    expect(head.meta).toContainEqual({ property: 'og:description', content: content.resume.basics.description })
+    expect(content.resume.basics.description.length).toBeLessThanOrEqual(155)
     expect(head.title).not.toContain('Developer')
   })
 

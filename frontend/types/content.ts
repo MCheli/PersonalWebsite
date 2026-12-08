@@ -28,6 +28,8 @@ export interface ResumeBasics {
   email: string
   url: string
   summary: string
+  /** One line for the meta and og:description (at most 155 characters, the schema checks). */
+  description: string
   image?: string
   location: ResumeLocation
   profiles: ResumeProfile[]

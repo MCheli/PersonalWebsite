@@ -125,6 +125,23 @@ def test_json_ld_person_comes_from_resume(site):
     assert set(person["sameAs"]) == {p["url"] for p in resume["basics"]["profiles"]}
 
 
+def test_llms_txt_is_served_from_content(site):
+    basics = _load("resume.json")["basics"]
+    for path in ("/llms.txt", "/llms-full.txt"):
+        with urllib.request.urlopen(site + path, timeout=10) as r:
+            assert r.status == 200, path
+            assert r.headers.get("content-type", "").startswith("text/plain"), path
+            body = r.read().decode("utf-8")
+        assert body.startswith(f"# {basics['name']}\n\n> {basics['description']}\n"), path
+
+
+def test_meta_description_is_the_short_line(site):
+    html = _get(site, "/")
+    description = _load("resume.json")["basics"]["description"]
+    assert f'<meta name="description" content="{description}">' in html
+    assert f'<meta property="og:description" content="{description}">' in html
+
+
 def test_no_third_party_requests_on_page_load(site):
     html = _get(site, "/")
     assert "fonts.googleapis.com" not in html
