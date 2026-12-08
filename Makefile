@@ -87,7 +87,7 @@ check-resume-pdf:  ## Fail if content/resume.json is newer than the committed PD
 content-check:  ## Validate content/*.json against content/schemas/ and the cross-field rules
 	$(PY) scripts/content_check.py
 
-catalog-check:  ## Diff content/services.json against the live homelab compose file and check public URLs
+catalog-check:  ## Diff content/services.json against a homelab-k8s checkout (skipped without one) and check public URLs
 	$(PY) scripts/check_catalog.py $(CATALOG_ARGS)
 
 ledger-check:  ## Validate docs/requirements/ledger.yaml (ids, statuses, evidence paths)

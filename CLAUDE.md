@@ -43,7 +43,7 @@ make og-image       # frontend/public/og.png from content/, no build needed (com
 make resume-pdf     # /resume → frontend/public/Mark-Cheli-Resume.pdf + .json sidecar (commit both)
 make check-resume-pdf  # fail if resume.json is newer than the PDF (CI runs it; pre-commit does not)
 make content-check  # content/*.json against content/schemas/ plus the cross-field rules
-make catalog-check  # services.json vs the live homelab compose file, and every public URL (CATALOG_ARGS="--no-urls" offline)
+make catalog-check  # services.json vs ~/repos/homelab-k8s (what Argo CD deploys; skipped without it), and every public URL (CATALOG_ARGS="--no-urls" offline)
 make ledger-check   # validate docs/requirements/ledger.yaml
 make pre-commit     # lint typecheck test test-frontend build content-check ledger-check catalog-check (CI's test job)
 ```
@@ -73,7 +73,7 @@ docs/                        PRODUCT.md · ARCHITECTURE.md · CONTRIBUTING-FEATU
 
 ## Content model in one paragraph
 
-`content/resume.json` is JSON Resume v1 (basics, work, education, skills, certificates, interests, `meta.lastModified`) and feeds the `resume`/`about`/`whoami` commands, `/resume`, the PDF, `<title>`, JSON-LD and the API. `content/projects.json` is the portfolio (slug, name, tagline, description, highlights, stack, repo, url, demo, status, started, featured). `content/services.json` is the homelab catalog (host block and categories of services; nothing about Mark) and every service `name` must equal a `container_name` in `MCheli/83rr-poweredge`'s compose files unless it lists `containers: []` or is `external: true`; `make catalog-check` diffs it against GitHub and CI runs that weekly. `content/now.json` is a dated list. `content/privacy.json` is the `/privacy` page (Google's OAuth consent screen points at it). `frontend/utils/content.ts` loads all five once, checks the keys the site cannot live without, and exports `content`; `api/app.py` reads the same files at import.
+`content/resume.json` is JSON Resume v1 (basics, work, education, skills, certificates, interests, `meta.lastModified`) and feeds the `resume`/`about`/`whoami` commands, `/resume`, the PDF, `<title>`, JSON-LD and the API. `content/projects.json` is the portfolio (slug, name, tagline, description, highlights, stack, repo, url, demo, status, started, featured). `content/services.json` is the homelab catalog (host block and categories of services; nothing about Mark) and every service `name` must equal a k3s workload Argo CD deploys from the private `MCheli/homelab-k8s` unless it lists `containers: []` or is `external: true`; `make catalog-check` diffs it against a local checkout (the Mac mini's `~/repos/homelab-k8s`; CI has none and checks only the public URLs, weekly). `content/now.json` is a dated list. `content/privacy.json` is the `/privacy` page (Google's OAuth consent screen points at it). `frontend/utils/content.ts` loads all five once, checks the keys the site cannot live without, and exports `content`; `api/app.py` reads the same files at import.
 
 ## History
 

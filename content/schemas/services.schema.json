@@ -115,7 +115,7 @@
       "properties": {
         "name": {
           "type": "string",
-          "description": "Must equal the container_name in 83rr-poweredge docker-compose.yml unless `containers` or `external` is set.",
+          "description": "Must equal a workload (or sidecar container) Argo CD deploys from homelab-k8s unless `containers` or `external` is set.",
           "pattern": "^[a-z0-9][a-z0-9_.-]*$"
         },
         "url": {
@@ -135,20 +135,15 @@
         },
         "external": {
           "type": "boolean",
-          "description": "Runs on other hardware, proxied by the R630; skipped by the compose diff."
+          "description": "Runs on other hardware, proxied by the R630; skipped by the inventory diff."
         },
         "containers": {
           "type": "array",
-          "description": "Real container names when they differ from `name`; empty when the entry is not a container.",
+          "description": "Real workload names when they differ from `name`; empty when the entry is not a workload.",
           "items": {
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9_.-]*$"
           }
-        },
-        "compose": {
-          "type": "string",
-          "description": "Path (in 83rr-poweredge) of the compose file that defines this entry's containers, when not the root docker-compose.yml.",
-          "pattern": "\\.ya?ml$"
         },
         "checkPath": {
           "type": "string",

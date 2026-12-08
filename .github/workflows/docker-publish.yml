@@ -96,6 +96,8 @@ jobs:
       - name: Requirements ledger
         run: python scripts/ledger_check.py
 
+      # The inventory diff needs a homelab-k8s checkout (private, not available here), so CI
+      # runs only the URL half; the diff runs on the Mac mini with `make catalog-check`.
       - name: Catalog drift (URL failures warn here; the Monday job enforces them)
         run: python scripts/check_catalog.py --urls-warn-only
 
@@ -140,7 +142,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # Weekly, Monday 09:00 UTC: catalog vs the live compose file AND every public URL, hard fail.
+  # Weekly, Monday 09:00 UTC: every public URL, hard fail. The catalog-vs-cluster diff is skipped
+  # here (it reads the private homelab-k8s repo; no credentials for it or the cluster in CI).
   # A failure emails the repo owner (GitHub's scheduled-workflow failure notification).
   catalog-drift:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 9 * * 1')

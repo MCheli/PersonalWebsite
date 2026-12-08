@@ -1,5 +1,6 @@
-"""Unit tests for scripts/check_catalog.py: the compose diff on fixture text and the
-URL filter, plus the real catalog against a local compose checkout when present."""
+"""Unit tests for scripts/check_catalog.py: the inventory read from a fixture homelab-k8s
+tree, the catalog diff and the URL filter, plus the real catalog against a local
+homelab-k8s checkout when present."""
 
 import json
 from pathlib import Path
@@ -7,35 +8,101 @@ from pathlib import Path
 import check_catalog as cc
 import pytest
 
-FIXTURE_COMPOSE = """
-x-postgres16: &postgres16-image postgres:16.10-alpine3.22
+# A miniature homelab-k8s: Argo CD Applications pointing at apps/<dir>, one from a Helm
+# chart, an AppProject (ignored) and a manifest the kustomization does not list (ignored).
+FIXTURE_K8S = {
+    "argocd/applications/edge.yaml": """
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: edge, namespace: argocd}
+spec:
+  source: {repoURL: git@github.com:MCheli/homelab-k8s.git, path: apps/edge}
+""",
+    "argocd/applications/tallied.yaml": """
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: tallied, namespace: argocd}
+spec:
+  source: {repoURL: git@github.com:MCheli/homelab-k8s.git, path: apps/tallied}
+""",
+    "argocd/applications/deptrack.yaml": """
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: deptrack, namespace: argocd}
+spec:
+  source: {repoURL: git@github.com:MCheli/homelab-k8s.git, path: apps/deptrack}
+""",
+    "argocd/applications/cloudnative-pg.yaml": """
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: cloudnative-pg, namespace: argocd}
+spec:
+  source: {repoURL: https://cloudnative-pg.github.io/charts, chart: cloudnative-pg}
+""",
+    "argocd/applications/project-homelab.yaml": """
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: {name: homelab, namespace: argocd}
+""",
+    "apps/edge/kustomization.yaml": "resources:\n  - namespace.yaml\n  - deployment.yaml\n",
+    "apps/edge/namespace.yaml": "apiVersion: v1\nkind: Namespace\nmetadata: {name: edge}\n",
+    "apps/edge/deployment.yaml": """
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: nginx}
+spec:
+  template:
+    spec:
+      containers:
+        - {name: nginx, image: nginx-edge}
+        - {name: nginx-exporter, image: nginx/nginx-prometheus-exporter}
+""",
+    "apps/edge/unused.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata: {name: stray}\n",
+    "apps/tallied/kustomization.yaml": "resources:\n  - deployment.yaml\n  - postgres.yaml\n",
+    "apps/tallied/deployment.yaml": """
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tallied}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tallied-scheduler}
+""",
+    "apps/tallied/postgres.yaml": """
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: {name: tallied-db}
+""",
+    "apps/deptrack/deployment.yaml": """
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: deptrack-apiserver}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: deptrack-frontend}
+""",
+}
+FIXTURE_WORKLOADS = {
+    "nginx",
+    "tallied",
+    "tallied-scheduler",
+    "tallied-db",
+    "deptrack-apiserver",
+    "deptrack-frontend",
+    "cloudnative-pg",
+}
 
-services:
-  nginx:
-    image: nginx:1.27-alpine
-    container_name: nginx
-  tallied:
-    image: ghcr.io/mcheli/tallied:latest
-    container_name: tallied
-  tallied-db:
-    image: *postgres16-image
-    container_name: "tallied-db"
-  deptrack-apiserver:
-    image: dependencytrack/apiserver
-    container_name: deptrack-apiserver
-  deptrack-frontend:
-    image: dependencytrack/frontend
-    container_name: deptrack-frontend
-  no-name:
-    image: busybox
-"""
 
-FIXTURE_OPENCLAW = """
-services:
-  openclaw:
-    image: openclaw:latest
-    container_name: openclaw
-"""
+def write_k8s(root: Path) -> Path:
+    for rel, text in FIXTURE_K8S.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text)
+    return root
+
+
+def inventory(*workloads, containers=()):
+    return cc.Inventory(workloads=set(workloads), containers=set(workloads) | set(containers))
 
 
 def catalog(*services, categories=None):
@@ -45,85 +112,89 @@ def catalog(*services, categories=None):
     }
 
 
-def test_container_names_resolves_anchors_and_quotes():
-    assert cc.container_names(FIXTURE_COMPOSE) == {
-        "nginx",
-        "tallied",
-        "tallied-db",
-        "deptrack-apiserver",
-        "deptrack-frontend",
-    }
+def test_read_inventory_follows_applications_and_kustomizations(tmp_path):
+    inv = cc.read_inventory(write_k8s(tmp_path))
+    assert inv.workloads == FIXTURE_WORKLOADS
+    assert "nginx-exporter" in inv.containers
+    assert "stray" not in inv.containers  # not in the kustomization's resources
 
 
-def test_container_names_regex_fallback_on_unparseable_yaml():
-    broken = "services:\n  a:\n    container_name: alpha\n  b: !!python/object:os.system x\n"
-    assert cc.container_names(broken) == {"alpha"}
+def test_read_inventory_without_applications_dir_raises(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        cc.read_inventory(tmp_path)
 
 
-def test_diff_passes_when_everything_matches():
+def test_diff_passes_when_everything_matches(tmp_path):
     cat = catalog(
         {"name": "nginx"},
+        {"name": "nginx-exporter"},
         {"name": "tallied"},
+        {"name": "tallied-scheduler"},
         {"name": "tallied-db"},
+        {"name": "cloudnative-pg"},
         {"name": "dependency-track", "containers": ["deptrack-apiserver", "deptrack-frontend"]},
         {"name": "homelab-infra", "containers": []},
         {"name": "home-assistant", "external": True},
     )
-    diff = cc.diff_catalog(cat, cc.container_names(FIXTURE_COMPOSE))
-    assert diff.ok, (diff.missing_from_catalog, diff.missing_from_compose)
+    diff = cc.diff_catalog(cat, cc.read_inventory(write_k8s(tmp_path)))
+    assert diff.ok, (diff.missing_from_catalog, diff.missing_from_cluster)
 
 
-def test_diff_reports_containers_missing_from_catalog():
-    cat = catalog({"name": "nginx"}, {"name": "tallied"})
-    diff = cc.diff_catalog(cat, cc.container_names(FIXTURE_COMPOSE))
-    assert diff.missing_from_catalog == ["deptrack-apiserver", "deptrack-frontend", "tallied-db"]
-    assert diff.missing_from_compose == []
+def test_diff_reports_workloads_missing_from_catalog(tmp_path):
+    cat = catalog({"name": "nginx"}, {"name": "tallied"}, {"name": "cloudnative-pg"})
+    diff = cc.diff_catalog(cat, cc.read_inventory(write_k8s(tmp_path)))
+    assert diff.missing_from_catalog == [
+        "deptrack-apiserver",
+        "deptrack-frontend",
+        "tallied-db",
+        "tallied-scheduler",
+    ]
+    assert diff.missing_from_cluster == []
 
 
-def test_diff_reports_catalog_entries_missing_from_compose():
+def test_sidecar_container_can_be_claimed_but_need_not_be():
+    inv = inventory("nginx", containers=["nginx-exporter", "reloader"])
+    assert cc.diff_catalog(catalog({"name": "nginx"}, {"name": "nginx-exporter"}), inv).ok
+    assert cc.diff_catalog(catalog({"name": "nginx"}), inv).ok
+
+
+def test_diff_reports_catalog_entries_missing_from_cluster():
     cat = catalog(
         {"name": "nginx"},
-        {"name": "marimo"},
+        {"name": "watchtower"},
         {"name": "dependency-track", "containers": ["deptrack-apiserver", "deptrack-ui"]},
     )
-    diff = cc.diff_catalog(cat, {"nginx", "deptrack-apiserver"})
-    assert diff.missing_from_compose == ["dependency-track -> deptrack-ui", "marimo -> marimo"]
+    diff = cc.diff_catalog(cat, inventory("nginx", "deptrack-apiserver"))
+    assert diff.missing_from_cluster == [
+        "dependency-track -> deptrack-ui",
+        "watchtower -> watchtower",
+    ]
 
 
 def test_external_and_empty_containers_are_skipped():
     cat = catalog({"name": "ha", "external": True}, {"name": "repo-only", "containers": []})
-    diff = cc.diff_catalog(cat, set())
+    diff = cc.diff_catalog(cat, inventory())
     assert diff.ok
 
 
-def test_not_shown_containers_need_no_catalog_entry():
+def test_not_shown_workloads_need_no_catalog_entry():
     cat = catalog({"name": "nginx"})
     diff = cc.diff_catalog(
-        cat, {"nginx", "house-transcriber"}, not_shown={"house-transcriber": "why"}
+        cat, inventory("nginx", "house-transcriber"), not_shown={"house-transcriber": "why"}
     )
     assert diff.ok
     # Anything not on the list still has to be catalogued.
     diff = cc.diff_catalog(
-        cat, {"nginx", "house-transcriber", "newthing"}, not_shown={"house-transcriber": "why"}
+        cat,
+        inventory("nginx", "house-transcriber", "newthing"),
+        not_shown={"house-transcriber": "why"},
     )
     assert diff.missing_from_catalog == ["newthing"]
 
 
 def test_default_not_shown_list_covers_house_transcriber():
     assert "house-transcriber" in cc.NOT_SHOWN
-    assert cc.diff_catalog(catalog({"name": "nginx"}), {"nginx", "house-transcriber"}).ok
-
-
-def test_compose_paths_include_per_entry_overrides_once():
-    cat = catalog(
-        {"name": "a"},
-        {"name": "openclaw", "compose": "infrastructure/openclaw/docker-compose.yml"},
-        {"name": "openclaw-2", "compose": "infrastructure/openclaw/docker-compose.yml"},
-    )
-    assert cc.compose_paths(cat) == [
-        "docker-compose.yml",
-        "infrastructure/openclaw/docker-compose.yml",
-    ]
+    assert cc.diff_catalog(catalog({"name": "nginx"}), inventory("nginx", "house-transcriber")).ok
 
 
 def test_public_urls_skip_lan_only_and_non_https():
@@ -238,43 +309,59 @@ def test_bot_wall_host_still_fails_on_other_errors(monkeypatch):
     assert cc.check_url("https://www.linkedin.com/in/gone/") == (False, "GET ConnectionError")
 
 
-def test_offline_main_run_with_fixture_files(tmp_path, capsys):
-    (tmp_path / "docker-compose.yml").write_text(FIXTURE_COMPOSE)
-    (tmp_path / "infrastructure" / "openclaw").mkdir(parents=True)
-    (tmp_path / "infrastructure" / "openclaw" / "docker-compose.yml").write_text(FIXTURE_OPENCLAW)
+def test_main_run_against_fixture_checkout(tmp_path, capsys):
+    k8s = write_k8s(tmp_path / "k8s")
     cat = catalog(
         {"name": "nginx"},
         {"name": "tallied"},
+        {"name": "tallied-scheduler"},
         {"name": "tallied-db"},
+        {"name": "cloudnative-pg"},
         {"name": "dependency-track", "containers": ["deptrack-apiserver", "deptrack-frontend"]},
-        {"name": "openclaw", "compose": "infrastructure/openclaw/docker-compose.yml"},
     )
     cat_file = tmp_path / "services.json"
     cat_file.write_text(json.dumps(cat))
-    rc = cc.main(["--offline", str(tmp_path), "--no-urls", "--catalog", str(cat_file)])
+    rc = cc.main(["--k8s", str(k8s), "--no-urls", "--catalog", str(cat_file)])
     assert rc == 0
-    assert "6 containers all accounted for" in capsys.readouterr().out
+    assert "7 workloads all accounted for" in capsys.readouterr().out
 
-    cat["categories"][0]["services"].append({"name": "marimo"})
+    cat["categories"][0]["services"].append({"name": "watchtower"})
     cat_file.write_text(json.dumps(cat))
-    rc = cc.main(["--offline", str(tmp_path), "--no-urls", "--catalog", str(cat_file)])
+    rc = cc.main(["--k8s", str(k8s), "--no-urls", "--catalog", str(cat_file)])
     assert rc == 1
-    assert "marimo -> marimo" in capsys.readouterr().err
+    assert "watchtower -> watchtower" in capsys.readouterr().err
 
 
-def test_missing_compose_file_exits_2(tmp_path, capsys):
+def test_unreadable_checkout_exits_2(tmp_path, capsys):
     cat_file = tmp_path / "services.json"
     cat_file.write_text(json.dumps(catalog({"name": "nginx"})))
-    rc = cc.main(["--offline", str(tmp_path), "--no-urls", "--catalog", str(cat_file)])
+    rc = cc.main(["--k8s", str(tmp_path / "nope"), "--no-urls", "--catalog", str(cat_file)])
     assert rc == 2
-    assert "cannot read docker-compose.yml" in capsys.readouterr().err
+    assert "cannot read" in capsys.readouterr().err
 
 
-LOCAL_CHECKOUT = Path("/home/claude/ref/83rr-poweredge")
+def test_no_checkout_skips_with_warning_or_fails_when_required(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("HOMELAB_K8S_DIR", raising=False)
+    monkeypatch.setattr(cc, "DEFAULT_K8S_CHECKOUT", tmp_path / "absent")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    cat_file = tmp_path / "services.json"
+    cat_file.write_text(json.dumps(catalog({"name": "nginx"})))
+    assert cc.main(["--no-urls", "--catalog", str(cat_file)]) == 0
+    assert "::warning::catalog: inventory diff skipped" in capsys.readouterr().out
+    assert cc.main(["--no-urls", "--require-inventory", "--catalog", str(cat_file)]) == 2
 
 
-@pytest.mark.skipif(not LOCAL_CHECKOUT.is_dir(), reason="no local 83rr-poweredge checkout")
-def test_real_catalog_matches_local_compose_checkout():
-    """When a checkout of the homelab repo is on disk, the committed catalog must match it."""
-    rc = cc.main(["--offline", str(LOCAL_CHECKOUT), "--no-urls"])
+def test_checkout_found_through_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOMELAB_K8S_DIR", str(tmp_path))
+    assert cc.find_checkout(None) == tmp_path
+    assert cc.find_checkout(tmp_path / "x") == tmp_path / "x"
+
+
+LOCAL_CHECKOUT = cc.find_checkout(None)
+
+
+@pytest.mark.skipif(LOCAL_CHECKOUT is None, reason="no local homelab-k8s checkout")
+def test_real_catalog_matches_local_k8s_checkout():
+    """When a homelab-k8s checkout is on disk, the committed catalog must match it."""
+    rc = cc.main(["--no-urls"])
     assert rc == 0
