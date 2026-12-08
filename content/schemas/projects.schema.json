@@ -14,7 +14,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["slug", "name", "tagline", "description", "highlights", "stack", "repo", "status", "started", "featured"],
+        "required": ["slug", "name", "tagline", "description", "highlights", "stack", "status", "started", "featured"],
         "properties": {
           "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
           "name": { "type": "string", "minLength": 1 },
