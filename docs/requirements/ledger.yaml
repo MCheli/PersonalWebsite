@@ -590,6 +590,28 @@ requirements:
     notes:
       - "2026-11-05: written after the merge, from the final code: CLAUDE.md (rules incl. the voice rule from PRODUCT.md 'Positioning', quick start with the NUXT_PUBLIC_API_BASE override, layout, history), ARCHITECTURE.md (containers, content model, blocks/registry/execute/useTerminal, API incl. the contact flow, SEO, mobile, test harness, CI, ledger schema, security), CONTRIBUTING-FEATURES.md (nine recipes with the evidence each needs), README.md (stale API_URL dev proxy removed; pages and commands listed). Every path and make target named in them exists and was run."
 
+  - id: MAINT-007
+    title: An open tab picks up a new deploy
+    job: maintain
+    area: frontend
+    priority: p1
+    done_means:
+      - "plugins/build-check.client.ts (logic in utils/buildCheck.ts) fetches /_nuxt/builds/latest.json with cache: 'no-store' when the tab becomes visible, on pageshow from the back/forward cache, on focus and every 5 minutes while visible, at most once per 30 s, and compares its id with useRuntimeConfig().app.buildId."
+      - "On a different id it reloads at once, unless a text field (the terminal input, a `message` answer) has text: then it reloads at the next visible moment once the field is empty. Errors and non-200 answers are ignored. A sessionStorage guard stops a second reload for the same build within 60 s."
+      - "The built server serves /_nuxt/builds/latest.json with `Cache-Control: no-cache` (Nuxt's default is `max-age=1, immutable`), and its id is the buildId the page carries."
+    status: done
+    evidence:
+      - "frontend/tests/buildCheck.test.ts#reloads when the tab becomes visible on a new build, fetching with no-store"
+      - "frontend/tests/buildCheck.test.ts#does nothing while the build is the same, on errors or on non-200"
+      - "frontend/tests/buildCheck.test.ts#fetches at most once per 30 s, polls every 5 minutes while visible, never while hidden"
+      - "frontend/tests/buildCheck.test.ts#checks when the page comes back from the back/forward cache"
+      - "frontend/tests/buildCheck.test.ts#waits while the terminal input has text and reloads at the next visible moment once it is empty"
+      - "frontend/tests/buildCheck.test.ts#does not reload twice for the same build within 60 s"
+      - scripts/tests/test_ssr.py::test_latest_build_is_served_no_cache_and_matches_the_page
+      - frontend/nuxt.config.ts
+    notes:
+      - "2026-12-09: Mark asked for every one of his sites to load a new front end in a tab left open across a deploy. Nuxt's built-in check polls hourly and only reloads on the next in-app navigation, which the terminal never does. /_nuxt/builds/meta/<id>.json stays immutable (content-addressed); only latest.json changed. No visible change, so no tour captures."
+
   # ---------------------------------------------------------------------------
   # NFR
   # ---------------------------------------------------------------------------

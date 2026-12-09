@@ -40,6 +40,11 @@ export default defineNuxtConfig({
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
       }
+    },
+    // Nuxt serves this as `max-age=1, immutable`; the open-tab build check
+    // (plugins/build-check.client.ts) needs every fetch to reach the server.
+    '/_nuxt/builds/latest.json': {
+      headers: { 'cache-control': 'no-cache' }
     }
   },
   runtimeConfig: {

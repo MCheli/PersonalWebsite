@@ -21,7 +21,7 @@ content/
   privacy.json       { updated, intro, sections: [ {heading, paragraphs: [string]} ], contact }
   schemas/           services/projects/now/privacy (draft-07, written here); resume (the vendored JSON Resume v1.0.0 schema, draft-04)
 frontend/
-  nuxt.config.ts     security headers, self-hosted font css, runtimeConfig.public.apiBase ('/api')
+  nuxt.config.ts     security headers, no-cache on /_nuxt/builds/latest.json, self-hosted font css, runtimeConfig.public.apiBase ('/api')
   app.vue            html lang, viewport, favicon, title template; <NuxtLayout><NuxtPage/>
   layouts/default.vue  the site nav (~, resume, projects, github, linkedin) from content
   pages/             index.vue (the terminal) · resume.vue (readable + print css) · projects.vue (cards with id=slug)
@@ -29,10 +29,11 @@ frontend/
   commands/          registry.ts (the list) · registry.json (generated view) · execute.ts · blocks.ts · one file per command
   composables/useTerminal.ts   terminal state
   types/             terminal.ts (OutputBlock, Command, CommandContext, PendingPrompt) · content.ts (the five files)
-  utils/             content.ts (loadContent, derived views) · seo.ts · jsonld.ts · api.ts · figlet.ts
+  plugins/           build-check.client.ts (reload an open tab onto a new deploy)
+  utils/             content.ts (loadContent, derived views) · seo.ts · jsonld.ts · api.ts · figlet.ts · buildCheck.ts
   assets/css/terminal.css      palette as CSS variables, global rules, print rules
   public/            og.png · sitemap.xml · robots.txt · favicon.png · Mark-Cheli-Resume.pdf (+ .pdf.json sidecar)
-  tests/             vitest: commands, components, content, message, registry, seo, useTerminal (+ helpers.ts, setup.ts)
+  tests/             vitest: buildCheck, commands, components, content, llms, message, registry, seo, useTerminal (+ helpers.ts, setup.ts)
   content -> ../content        symlink (dev); the Dockerfile replaces it with a copy
 api/
   app.py             the whole API · test_app.py · pytest.ini (also runs ../scripts/tests) · Dockerfile · ruff.toml
@@ -98,6 +99,7 @@ Identity lives only in `resume.json` (`basics` plus `work[0]`): the frontend, th
 - `pages/resume.vue`: the readable resume from `resume.json` (newest work first, education, certificates, skills by group, interests, links, `meta.lastModified` in the footer, "Download PDF" → `/Mark-Cheli-Resume.pdf`); a photo when `basics.image` is set; a print stylesheet in the same file (black on white, no chrome).
 - `pages/projects.vue`: cards from `featuredFirst(projects)`, each `<article :id="slug">` so `/projects#tallied` works.
 - `layouts/default.vue`: the nav line; hidden in print.
+- `plugins/build-check.client.ts` → `utils/buildCheck.ts`: a tab left open across a deploy loads the new front end. On `visibilitychange` to visible, `pageshow` from the back/forward cache, `focus` and every 5 minutes while visible (at most one fetch per 30 s) it fetches `/_nuxt/builds/latest.json` with `cache: 'no-store'` and compares `id` with `useRuntimeConfig().app.buildId`; on a change it reloads, or, while a text field has text, at the next of those moments once it is empty. Errors and non-200 are ignored; a sessionStorage guard (`build-check:reloaded`) blocks a second reload for the same build within 60 s. `nuxt.config.ts` serves `latest.json` as `no-cache` (Nuxt's default is `max-age=1, immutable`); `builds/meta/<id>.json` stays immutable. Nuxt's own hourly check still runs alongside.
 
 ### SEO helpers and the API client
 

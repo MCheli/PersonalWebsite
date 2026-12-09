@@ -155,3 +155,13 @@ def test_security_headers_present(site):
     assert headers.get("x-content-type-options") == "nosniff"
     assert headers.get("x-frame-options") == "DENY"
     assert "frame-ancestors 'none'" in headers.get("content-security-policy", "")
+
+
+def test_latest_build_is_served_no_cache_and_matches_the_page(site):
+    with urllib.request.urlopen(site + "/_nuxt/builds/latest.json", timeout=10) as r:
+        assert r.status == 200
+        cache_control = r.headers.get("cache-control", "")
+        latest = json.loads(r.read().decode("utf-8"))
+    assert cache_control == "no-cache", cache_control
+    # The id the open-tab check compares is the one the served page carries.
+    assert f'buildId:"{latest["id"]}"' in _get(site, "/")
