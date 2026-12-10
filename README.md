@@ -6,7 +6,7 @@ Read first:
 
 - [`docs/PRODUCT.md`](docs/PRODUCT.md) — what the site is for, what it must say, what it must not do. Source of truth for scope.
 - [`docs/requirements/ledger.yaml`](docs/requirements/ledger.yaml) — every requirement with status and evidence (a test, and a tour screenshot for anything visible). `make ledger-check` validates it.
-- [`docs/DEPLOYING.md`](docs/DEPLOYING.md) — how it gets to the homelab and how to roll back.
+- [`docs/DEPLOYING.md`](docs/DEPLOYING.md) — deploy and rollback notes from the Docker Compose days. Since 2026-12-07 the homelab runs k3s and the images roll out through Argo CD (see [CI](#ci)); that file hasn't caught up yet.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/CONTRIBUTING-FEATURES.md`](docs/CONTRIBUTING-FEATURES.md) — how the code is laid out and how to add a command, a project, a page or an endpoint.
 - [`CLAUDE.md`](CLAUDE.md) — the agent-facing summary: rules, quick start, layout.
 
@@ -88,4 +88,11 @@ Neither key nor token is ever written to logs or responses (`api/test_app.py` pr
 
 ## CI
 
-`.github/workflows/docker-publish.yml`: the `test` job runs the `make pre-commit` list, then both images build; on `main` they push to ghcr.io and Argo CD Image Updater rolls them out on the homelab's k3s cluster. PRs also get a screenshot tour as a downloadable artifact. Mondays a scheduled job runs the catalog check with the URL check enforced, so drift between `services.json` and the homelab fails loudly. Fridays the images rebuild on fresh base images.
+`.github/workflows/docker-publish.yml`: the `test` job runs the `make pre-commit` list, then both images build; on `main` they push to ghcr.io and Argo CD Image Updater rolls them out on the homelab's k3s cluster. PRs also get a screenshot tour as a downloadable artifact. Mondays a scheduled job runs the catalog check with the URL check enforced, so drift between `services.json` and the homelab fails loudly. Fridays the images rebuild on fresh base images. The cluster's manifests live in a private GitOps repo.
+
+## Related
+
+- [83rr-poweredge](https://github.com/MCheli/83rr-poweredge): the homelab server both containers run on.
+- [markcheli.com/projects](https://www.markcheli.com/projects): the projects this site describes, each with a link to its repo.
+
+Built by [Mark Cheli](https://www.markcheli.com).
