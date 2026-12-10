@@ -171,7 +171,7 @@ The bar is 390px with no horizontal scroll and every command reachable without a
 | `catalog-drift` | Mondays 09:00 UTC, `workflow_dispatch` | `check_catalog.py` with the URL check enforced; a failure emails Mark |
 | Friday 08:00 UTC schedule | | `test` then both images rebuilt with `pull` and `no-cache` so base-image fixes land |
 
-Dependabot (`.github/dependabot.yml`) opens weekly PRs for the Docker base images, GitHub Actions, uv (`api/uv.lock`) and npm (which reads `frontend/pnpm-lock.yaml`). CI installs with `uv sync --frozen` (setup-uv) and `pnpm install --frozen-lockfile` (pnpm/action-setup).
+Dependabot (`.github/dependabot.yml`) opens weekly PRs for the Docker base images, GitHub Actions, uv (`api/uv.lock`) and npm (which reads `frontend/pnpm-lock.yaml`). CI installs uv with `pipx install uv==0.13.13` and pnpm with `npm install -g pnpm@<packageManager>` (the repo's Actions policy does not run astral-sh/setup-uv or pnpm/action-setup), then `uv sync --frozen` and `pnpm install --frozen-lockfile`.
 
 ## Requirements ledger
 
