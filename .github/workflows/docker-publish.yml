@@ -169,7 +169,7 @@ jobs:
 
   build-frontend:
     needs: test
-    # Watchtower deploys :latest, so only main ever publishes (manual runs on other branches skip).
+    # Argo CD Image Updater rolls out :latest, so only main ever publishes (manual runs on other branches skip).
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
