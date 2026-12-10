@@ -75,7 +75,7 @@ describe('registry', () => {
 describe('completions and suggestions', () => {
   it('completes command names, aliases and open targets', () => {
     expect(completions('he', content)).toEqual(['help'])
-    expect(completions('ser', content)).toEqual(['services'])
+    expect(completions('ser', content)).toEqual(['server-site', 'services'])
     expect(completions('tall', content)).toEqual(['tallied', 'tallied-demo'])
     expect(completions('cook', content)).toEqual(['cookbook', 'cookbook-demo'])
     expect(completions('link', content)).toEqual(['linkedin'])

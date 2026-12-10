@@ -1,6 +1,6 @@
 {
   "$comment": "Portfolio projects. Single source of truth for the terminal's `projects` command, the /projects page, the SSR crawler content and the Flask /projects endpoint. Order = display order; `featured` projects come first in summaries. `slug` is what `projects <slug>` and `open <slug>` accept. Keep descriptions factual; link to repos so the code speaks for itself.",
-  "updated": "2026-12-08",
+  "updated": "2026-12-10",
   "projects": [
     {
       "slug": "tallied",
@@ -82,6 +82,81 @@
       "status": "active",
       "started": "2025-09",
       "featured": true
+    },
+    {
+      "slug": "83rr-control",
+      "name": "83rr control",
+      "tagline": "A status and control page for the homelab: what runs, how healthy it is, and a few safe buttons for when it isn't.",
+      "description": "One page that answers \"is the server OK?\" at a glance. A live map shows every pod as a hexagon, coloured by memory, CPU, network, health or time since deploy, in 2D or 3D; other tabs cover deploys, alerts, host metrics, uptime, certificates, backups and logs. Looking needs no sign-in. Signed in, Sync, Restart, Roll back and Resume auto-sync work on allowlisted apps, through a separate action service that keeps an audit log. Alerts are grouped into incidents, each with a note on what it turned out to be. The same data and actions are also a claude.ai connector.",
+      "highlights": [
+        "The page's own backend can only read Kubernetes; every action is a signed request to a separate service with its own narrow ServiceAccount",
+        "A data source that fails shows as unavailable in its own panel and never takes the page down",
+        "Runs on the homelab, reachable from the home network only"
+      ],
+      "stack": [
+        "FastAPI",
+        "Nuxt 3",
+        "Vue 3",
+        "three.js",
+        "SQLite",
+        "Kubernetes",
+        "Prometheus",
+        "OpenSearch",
+        "MCP"
+      ],
+      "repo": "https://github.com/MCheli/83rr-control",
+      "status": "active",
+      "started": "2026-12",
+      "featured": false
+    },
+    {
+      "slug": "server-site",
+      "name": "server.markcheli.com",
+      "tagline": "One page on how the homelab is built, deployed, backed up, watched and secured.",
+      "description": "The public write-up of the server this site runs on: the architecture, the decisions behind it, and a guided tour that walks a packet through the diagram step by step. The diagrams are SVG written by hand, so they follow light and dark mode. Because the page describes real infrastructure, CI refuses any build that contains an IP address, a port number, an internal hostname, a version number or a credential word.",
+      "highlights": [
+        "No framework and no dependencies: static HTML, hand-written SVG and two small scripts, served by unprivileged nginx on a read-only filesystem",
+        "Strict CSP: same-origin scripts only, no inline code or eval, Trusted Types required",
+        "Readable by crawlers and AI assistants: JSON-LD, a sitemap, llms.txt and a Markdown copy of the page",
+        "Open source (MIT)"
+      ],
+      "stack": [
+        "HTML",
+        "CSS",
+        "SVG",
+        "Vanilla JS",
+        "NGINX",
+        "Docker",
+        "GitHub Actions"
+      ],
+      "repo": "https://github.com/MCheli/server-site",
+      "url": "https://server.markcheli.com",
+      "status": "active",
+      "started": "2026-12",
+      "featured": false
+    },
+    {
+      "slug": "mcp-oauth",
+      "name": "mcp-oauth",
+      "tagline": "One OAuth sign-in for all my claude.ai connectors, copied into each app so each keeps its own allowlist and tokens.",
+      "description": "Every MCP connector on the homelab needs claude.ai to sign in before it can call tools. This package implements that OAuth 2.1 authorization server once, on the official MCP Python SDK with Google as the identity provider, and each app vendors a copy with its own allowlist and database. Codes are single-use, tokens are stored only as hashes, refresh tokens rotate and a reused one revokes the whole family. The allowlist is checked again on every token use, so removing an address cuts off connectors already signed in.",
+      "highlights": [
+        "A manifest check in each app's CI fails if the vendored copy has been edited",
+        "Runs on SQLite or Postgres; CI tests both on Python 3.11 to 3.13",
+        "Open source (MIT)"
+      ],
+      "stack": [
+        "Python",
+        "MCP Python SDK",
+        "Starlette",
+        "SQLAlchemy 2",
+        "PostgreSQL",
+        "SQLite"
+      ],
+      "repo": "https://github.com/MCheli/mcp-oauth",
+      "status": "active",
+      "started": "2026-12",
+      "featured": false
     },
     {
       "slug": "tasks",
