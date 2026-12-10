@@ -16,7 +16,6 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  PYTHON_VERSION: '3.11'
 
 permissions:
   contents: read
@@ -39,70 +38,74 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
-          cache-dependency-path: api/requirements.txt
+      # The same uv as the API Dockerfile, from PyPI at a pinned version (this repo's Actions policy
+      # doesn't run astral-sh/setup-uv). uv fetches the Python in .python-version (3.11) and
+      # installs api/uv.lock exactly.
+      - name: Install uv
+        run: pipx install uv==0.13.13
 
       - name: Install API dependencies
         working-directory: api
-        run: pip install -r requirements.txt
+        run: uv sync --frozen
 
       - name: ruff (api + scripts)
         working-directory: api
         run: |
-          ruff check . ../scripts
-          ruff format --check . ../scripts
+          uv run ruff check . ../scripts
+          uv run ruff format --check . ../scripts
 
       - name: API and script tests
         working-directory: api
-        run: pytest
+        run: uv run pytest
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+
+      # pnpm at frontend/package.json's "packageManager" version, installed the way the Dockerfile
+      # does it (this repo's Actions policy doesn't run pnpm/action-setup).
+      - name: Install pnpm
+        run: npm install -g "pnpm@$(node -p "require('./frontend/package.json').packageManager.split('@')[1]")" --no-audit --no-fund
 
       - name: Install frontend dependencies
         working-directory: frontend
         # --ignore-scripts skips `nuxt prepare` (build and typecheck run it) and Playwright's
-        # browser download (only the tour job needs a browser).
-        run: npm ci --legacy-peer-deps --ignore-scripts
+        # browser download (only the tour job needs a browser). frontend/.npmrc keeps npm's old
+        # --legacy-peer-deps behaviour and its flat node_modules.
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: ESLint (frontend)
         working-directory: frontend
-        run: npm run lint
+        run: pnpm run lint
 
       - name: ESLint (scripts, run from the repo root so scripts/ is inside the base path)
         run: frontend/node_modules/.bin/eslint --config frontend/eslint.config.mjs scripts
 
       - name: nuxi typecheck
         working-directory: frontend
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Frontend unit tests
         working-directory: frontend
-        run: npm run test:run
+        run: pnpm run test:run
 
       - name: Production build
         working-directory: frontend
-        run: npm run build
+        run: pnpm run build
 
       - name: Content check (JSON Schemas + rules)
-        run: python scripts/content_check.py
+        run: uv run --project api python scripts/content_check.py
 
       - name: Requirements ledger
-        run: python scripts/ledger_check.py
+        run: uv run --project api python scripts/ledger_check.py
 
       # The inventory diff needs a homelab-k8s checkout (private, not available here), so CI
       # runs only the URL half; the diff runs on the Mac mini with `make catalog-check`.
       - name: Catalog drift (URL failures warn here; the Monday job enforces them)
-        run: python scripts/check_catalog.py --urls-warn-only
+        run: uv run --project api python scripts/check_catalog.py --urls-warn-only
 
       - name: Resume PDF is current
-        run: python scripts/check_resume_pdf.py
+        run: uv run --project api python scripts/check_resume_pdf.py
 
   # Screenshot tour on every PR: the built site at 390px and 1440px, downloadable from the run.
   tour:
@@ -117,18 +120,21 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+
+      # pnpm at frontend/package.json's "packageManager" version, installed the way the Dockerfile
+      # does it (this repo's Actions policy doesn't run pnpm/action-setup).
+      - name: Install pnpm
+        run: npm install -g "pnpm@$(node -p "require('./frontend/package.json').packageManager.split('@')[1]")" --no-audit --no-fund
 
       - name: Install frontend dependencies and Chromium
         working-directory: frontend
         run: |
-          npm ci --legacy-peer-deps --ignore-scripts
-          npx playwright install --with-deps chromium
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec playwright install --with-deps chromium
 
       - name: Build
         working-directory: frontend
-        run: npm run build
+        run: pnpm run build
 
       - name: Screenshot tour (fails on horizontal overflow)
         run: node scripts/screenshot_tour.mjs --out artifacts/tour
@@ -154,18 +160,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
-          cache-dependency-path: api/requirements.txt
+      - name: Install uv
+        run: pipx install uv==0.13.13
 
       - name: Install dependencies
         working-directory: api
-        run: pip install -r requirements.txt
+        run: uv sync --frozen
 
       - name: Catalog drift and public URLs (hard fail)
-        run: python scripts/check_catalog.py
+        run: uv run --project api python scripts/check_catalog.py
 
   build-frontend:
     needs: test

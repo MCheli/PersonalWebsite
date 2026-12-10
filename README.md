@@ -26,7 +26,7 @@ docs/         PRODUCT.md, ARCHITECTURE.md, CONTRIBUTING-FEATURES.md, DEPLOYING.m
 ## Quick start
 
 ```bash
-make install        # api/.venv + frontend/node_modules (Node 22, Python 3.11; see .nvmrc, .python-version)
+make setup          # api/.venv with uv + frontend/node_modules with pnpm (Node 24, Python 3.11; see .nvmrc, .python-version)
 NUXT_PUBLIC_API_BASE=http://localhost:5000 make dev
                     # Flask on :5000 and Nuxt on :3000; the override points `weather` and `message` at Flask
                     # (the default /api only exists behind the homelab nginx; there is no dev proxy)
@@ -46,7 +46,9 @@ Other targets you will reach for:
 | `make resume-pdf` | prints `/resume` to `frontend/public/Mark-Cheli-Resume.pdf` + sidecar (commit both) |
 | `make catalog-check` | diffs `services.json` against a homelab-k8s checkout (skipped without one) and checks public URLs (`CATALOG_ARGS="--no-urls"` offline) |
 
-Playwright uses `$PLAYWRIGHT_CHROME`, else `/usr/bin/google-chrome`, else its bundled Chromium (`cd frontend && npx playwright install chromium`).
+Playwright uses `$PLAYWRIGHT_CHROME`, else `/usr/bin/google-chrome`, else its bundled Chromium (`cd frontend && pnpm exec playwright install chromium`).
+
+Tools: [uv](https://docs.astral.sh/uv/) for the API (`api/pyproject.toml`, `api/uv.lock`) and pnpm 10 for the frontend (`frontend/package.json` `packageManager`, `frontend/pnpm-lock.yaml`; `corepack enable` gets the right version). Add a dependency with `uv add` in `api/` or `pnpm add` in `frontend/`.
 
 ## Frontend
 

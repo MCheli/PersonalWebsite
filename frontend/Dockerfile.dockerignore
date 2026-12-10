@@ -1,6 +1,6 @@
 # Build context is the repo root (docker build -f frontend/Dockerfile .), so paths are root-relative.
 # BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile; patterns here keep the API,
-# node_modules (npm ci installs them), build output and tests out of the image.
+# node_modules (pnpm install puts them there), build output and tests out of the image.
 .git
 .github
 api

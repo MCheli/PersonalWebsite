@@ -28,7 +28,8 @@ Nuxt 4 SSR terminal on `/` (plus `/resume`, `/projects` and `/privacy` as readab
 ## Quick start
 
 ```bash
-make install        # api/.venv + frontend/node_modules (Node 22 per .nvmrc, Python 3.11 per .python-version)
+make setup          # api/.venv (uv sync from api/uv.lock) + frontend/node_modules (pnpm from pnpm-lock.yaml);
+                    # Node 24 per .nvmrc, Python 3.11 per .python-version, pnpm per frontend/package.json packageManager
 NUXT_PUBLIC_API_BASE=http://localhost:5000 make dev
                     # Flask :5000 + Nuxt :3000 (make dev-api / make dev-frontend run one). The default apiBase
                     # is the relative /api, which only the homelab nginx serves; there is no dev proxy, so
@@ -48,7 +49,9 @@ make ledger-check   # validate docs/requirements/ledger.yaml
 make pre-commit     # lint typecheck test test-frontend build content-check ledger-check catalog-check (CI's test job)
 ```
 
-API env: `api/.env` (`OPENWEATHER_API_KEY`, `NTFY_PUBLISH_TOKEN`, optional `NTFY_URL`, `NTFY_TOPIC`). Without a key `/weather` serves demo data; without a token `/contact` answers 503. Playwright uses `$PLAYWRIGHT_CHROME`, else `/usr/bin/google-chrome`, else its bundled Chromium (`cd frontend && npx playwright install chromium`).
+API env: `api/.env` (`OPENWEATHER_API_KEY`, `NTFY_PUBLISH_TOKEN`, optional `NTFY_URL`, `NTFY_TOPIC`). Without a key `/weather` serves demo data; without a token `/contact` answers 503. Playwright uses `$PLAYWRIGHT_CHROME`, else `/usr/bin/google-chrome`, else its bundled Chromium (`cd frontend && pnpm exec playwright install chromium`).
+
+Tooling: Python deps are `api/pyproject.toml` + `api/uv.lock` (uv; runtime deps plus a `dev` group for tests, ruff and the scripts' libraries; `uv add`/`uv lock` in `api/`, never pip). Frontend deps are `frontend/package.json` + `frontend/pnpm-lock.yaml` (pnpm 10; `pnpm add` in `frontend/`, never npm). `frontend/.npmrc` keeps npm's old `--legacy-peer-deps` behaviour (`auto-install-peers=false`, `strict-peer-dependencies=false`), stops pnpm's resolver hanging on the Nuxt devtools peer cycles (`dedupe-peer-dependents=false`), and uses `node-linker=hoisted` because `vitest.config.ts` and Nuxt/Vite import packages that are not direct dependencies.
 
 ## Layout
 
@@ -64,7 +67,7 @@ frontend/                    Nuxt 4 SSR (Nuxt 3 directory layout); content/ → 
   utils/                     content.ts (loadContent + derived views) · seo.ts · jsonld.ts · api.ts · figlet.ts
   tests/                     vitest specs · public/ og.png, sitemap.xml, robots.txt, the resume PDF + sidecar
   server/routes/             llms.txt, llms-full.txt (built from content/ by utils/llms.ts)
-api/                         app.py (Flask), test_app.py, Dockerfile; content/ → ../content (symlink)
+api/                         app.py (Flask), test_app.py, Dockerfile, pyproject.toml + uv.lock; content/ → ../content (symlink)
 scripts/                     ledger_check.py · content_check.py · check_catalog.py · check_resume_pdf.py
                              screenshot_tour.mjs · og_image.mjs · resume_pdf.mjs · lib/browser.mjs · tests/
 artifacts/screens/           tour captures the ledger points at (artifacts/tmp/ is scratch, ignored)

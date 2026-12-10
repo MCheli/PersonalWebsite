@@ -17,7 +17,7 @@ export const { chromium, devices } = require('playwright')
 
 /**
  * Chrome to use, in order: $PLAYWRIGHT_CHROME, /usr/bin/google-chrome if present,
- * else Playwright's bundled Chromium (`npx playwright install chromium` in frontend/).
+ * else Playwright's bundled Chromium (`pnpm exec playwright install chromium` in frontend/).
  * CI installs the bundled one; sandboxes without network use the system Chrome.
  */
 export function chromeExecutable() {

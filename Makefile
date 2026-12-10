@@ -1,25 +1,22 @@
 SHELL := /bin/bash
-.PHONY: help install dev dev-api dev-frontend test test-frontend test-all lint lint-api lint-frontend \
+.PHONY: help setup install dev dev-api dev-frontend test test-frontend test-all lint lint-api lint-frontend \
         typecheck build tour chip-tap og-image resume-pdf check-resume-pdf content-check catalog-check \
         ledger-check pre-commit clean
 
 VENV := api/.venv
 PY := $(VENV)/bin/python
-NPM := cd frontend && npm
+# pnpm's version is "packageManager" in frontend/package.json (corepack, or `npm i -g pnpm@<that>`).
+PNPM := cd frontend && pnpm
 
 # ---------------------------------------------------------------------------------------
 # Setup
 # ---------------------------------------------------------------------------------------
 
-install: $(VENV)/bin/pytest frontend/node_modules/.package-lock.json  ## Create api/.venv and install Python + Node deps
+setup:  ## One-time setup: api/.venv from api/uv.lock (uv) and frontend/node_modules from pnpm-lock.yaml (pnpm)
+	cd api && uv sync --frozen
+	$(PNPM) install --frozen-lockfile --ignore-scripts
 
-$(VENV)/bin/pytest: api/requirements.txt
-	cd api && python3 -m venv .venv && .venv/bin/pip install -q --upgrade pip && .venv/bin/pip install -q -r requirements.txt
-	@touch $@
-
-frontend/node_modules/.package-lock.json: frontend/package-lock.json
-	$(NPM) install --legacy-peer-deps --ignore-scripts --no-audit --no-fund
-	@touch $@
+install: setup  ## Same as setup (the old name)
 
 # ---------------------------------------------------------------------------------------
 # Development
@@ -32,34 +29,34 @@ dev-api:  ## Flask API on :5000 (reads api/.env)
 	cd api && FLASK_ENV=development ../$(PY) app.py
 
 dev-frontend:  ## Nuxt dev server on :3000 (set NUXT_PUBLIC_API_BASE=http://localhost:5000 for the API)
-	$(NPM) run dev
+	$(PNPM) run dev
 
 # ---------------------------------------------------------------------------------------
 # Tests, lint, types, build
 # ---------------------------------------------------------------------------------------
 
 test:  ## API tests + repo script tests (pytest from api/)
-	cd api && .venv/bin/pytest
+	cd api && uv run --frozen pytest
 
 test-frontend:  ## Frontend unit tests (vitest run)
-	$(NPM) run test:run
+	$(PNPM) run test:run
 
 test-all: test test-frontend  ## Both test suites
 
 lint: lint-api lint-frontend  ## ruff (api + scripts) and eslint (frontend); fails on findings
 
 lint-api:
-	cd api && .venv/bin/ruff check . ../scripts && .venv/bin/ruff format --check . ../scripts
+	cd api && uv run --frozen ruff check . ../scripts && uv run --frozen ruff format --check . ../scripts
 
 lint-frontend:
-	$(NPM) run lint
+	$(PNPM) run lint
 	frontend/node_modules/.bin/eslint --config frontend/eslint.config.mjs scripts
 
 typecheck:  ## nuxi typecheck (vue-tsc, TypeScript strict)
-	$(NPM) run typecheck
+	$(PNPM) run typecheck
 
 build:  ## Production build to frontend/.output (the tour, og-image and resume-pdf use it)
-	$(NPM) run build
+	$(PNPM) run build
 
 # ---------------------------------------------------------------------------------------
 # Artifacts: screenshots, OG image, resume PDF

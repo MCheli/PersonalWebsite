@@ -1,4 +1,4 @@
-// ESLint for the Nuxt app, scripts and tests. `npm run lint` / `make lint`.
+// ESLint for the Nuxt app, scripts and tests. `pnpm run lint` / `make lint`.
 // Uses the standalone @nuxt/eslint-config flat preset (no Nuxt module, so nuxt.config.ts
 // is untouched). Stylistic rules are off: formatting is not a gate here.
 import { createConfigForNuxt } from '@nuxt/eslint-config/flat'

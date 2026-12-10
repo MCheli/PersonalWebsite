@@ -34,7 +34,7 @@ from pathlib import Path
 try:
     from jsonschema import Draft4Validator, Draft7Validator
 except ImportError:  # pragma: no cover
-    print("content: jsonschema is required (pip install jsonschema)", file=sys.stderr)
+    print("content: jsonschema is required (`make setup`, or `uv sync` in api/)", file=sys.stderr)
     sys.exit(2)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
