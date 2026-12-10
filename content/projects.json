@@ -91,7 +91,8 @@
       "highlights": [
         "The page's own backend can only read Kubernetes; every action is a signed request to a separate service with its own narrow ServiceAccount",
         "A data source that fails shows as unavailable in its own panel and never takes the page down",
-        "Runs on the homelab, reachable from the home network only"
+        "Runs on the homelab, reachable from the home network only",
+        "Open source (MIT)"
       ],
       "stack": [
         "FastAPI",
@@ -156,6 +157,30 @@
       "repo": "https://github.com/MCheli/mcp-oauth",
       "status": "active",
       "started": "2026-12",
+      "featured": false
+    },
+    {
+      "slug": "ambient-display",
+      "name": "Ambient display",
+      "tagline": "A screen saver that turns the Mac mini into a home display: calendar, weather, the house, the to-do lists and the homelab.",
+      "description": "Two idle minutes after the last input, Chrome opens full screen on the Mac mini and cycles through slides: the calendar with birthdays and a six-day forecast, Home Assistant temperatures and a door and motion timeline, the to-do lists, a quote and Wikipedia's On this day, spending from Tallied, server metrics, a 3D graph of my notes and the live 3D cluster view from 83rr control. The first key press or mouse move hands the screen back. It replaced DAKboard.",
+      "highlights": [
+        "One file per slide, configured in a JSON file that reloads live",
+        "A menu bar app starts the display on demand and has a privacy mode that hides personal slides",
+        "Takes the screen back if another app covers it, and shifts a few pixels against burn-in",
+        "Open source (MIT)"
+      ],
+      "stack": [
+        "Python",
+        "Vanilla JS",
+        "Chrome kiosk mode",
+        "launchd",
+        "Home Assistant",
+        "macOS"
+      ],
+      "repo": "https://github.com/MCheli/ambient-display",
+      "status": "active",
+      "started": "2026-10",
       "featured": false
     },
     {

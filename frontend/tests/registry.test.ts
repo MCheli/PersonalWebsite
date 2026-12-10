@@ -79,6 +79,7 @@ describe('completions and suggestions', () => {
     expect(completions('tall', content)).toEqual(['tallied', 'tallied-demo'])
     expect(completions('cook', content)).toEqual(['cookbook', 'cookbook-demo'])
     expect(completions('link', content)).toEqual(['linkedin'])
+    expect(completions('amb', content)).toEqual(['ambient-display'])
   })
 
   it('returns nothing for an unknown prefix', () => {
