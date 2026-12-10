@@ -27,7 +27,7 @@
  * capture goes to <out>/tour-log.json.
  *
  * Browser: $PLAYWRIGHT_CHROME, else /usr/bin/google-chrome, else Playwright's bundled
- * Chromium (`npx playwright install --with-deps chromium` in frontend/).
+ * Chromium (`pnpm exec playwright install --with-deps chromium` in frontend/).
  */
 import fs from 'node:fs'
 import path from 'node:path'

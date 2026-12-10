@@ -1,24 +1,29 @@
-FROM node:22.23.5-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS builder
+FROM node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS builder
 
 WORKDIR /app
 
+# pnpm lives in this build stage only (the runner below strips npm and corepack and has no pnpm).
+# Same version as "packageManager" in package.json.
+RUN npm install -g --no-audit --no-fund pnpm@10.34.9
+
 # Build context is the repo root so content/ can be shared with the API.
-COPY frontend/package*.json ./
+# .npmrc carries the pnpm settings (hoisted node_modules, npm's legacy peer handling).
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/.npmrc ./
 
 # --ignore-scripts skips the `nuxt prepare` postinstall which needs source files
-# that haven't been copied yet. `npm run build` runs prepare itself.
-# `npm ci` installs exactly package-lock.json, so a rebuild never pulls new library versions.
-RUN npm ci --legacy-peer-deps --ignore-scripts
+# that haven't been copied yet. `pnpm run build` runs prepare itself.
+# --frozen-lockfile installs exactly pnpm-lock.yaml, so a rebuild never pulls new library versions.
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
 COPY frontend/ ./
 # Replace the dev symlink with the real content directory (services, resume, projects)
 RUN rm -f ./content
 COPY content/ ./content/
 
-RUN npm run build
+RUN pnpm run build
 
 # Production image
-FROM node:22.23.5-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runner
+FROM node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS runner
 
 WORKDIR /app
 

@@ -15,7 +15,7 @@ How to change the site without breaking its shape. Read `docs/PRODUCT.md` first 
 ## Commands
 
 ```bash
-make install                                  # api/.venv + frontend/node_modules
+make setup                                    # api/.venv (uv) + frontend/node_modules (pnpm)
 NUXT_PUBLIC_API_BASE=http://localhost:5000 make dev   # Flask :5000 + Nuxt :3000 (no dev proxy; the override is required)
 make test / make test-frontend                # pytest (api + scripts, test_ssr needs a build) / vitest
 make lint / make typecheck                    # ruff + eslint / nuxi typecheck

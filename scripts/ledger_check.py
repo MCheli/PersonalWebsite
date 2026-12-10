@@ -48,7 +48,7 @@ from pathlib import Path
 try:
     import yaml
 except ImportError:  # pragma: no cover - environment problem, not a ledger problem
-    print("ledger: PyYAML is required (pip install pyyaml)", file=sys.stderr)
+    print("ledger: PyYAML is required (`make setup`, or `uv sync` in api/)", file=sys.stderr)
     sys.exit(2)
 
 JOBS = {"identify", "show", "reach", "read", "maintain"}

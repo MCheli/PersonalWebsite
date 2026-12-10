@@ -24,8 +24,8 @@ updates:
       actions:
         patterns: ["*"]
 
-  # requirements.txt is the pinned lockfile compiled from requirements.in; app libraries move only here.
-  - package-ecosystem: pip
+  # api/uv.lock is the pinned lockfile (direct dependencies in api/pyproject.toml); app libraries move only here.
+  - package-ecosystem: uv
     directories:
       - "/api"
     schedule:
@@ -35,6 +35,7 @@ updates:
         update-types: ["minor", "patch"]
 
   # Nuxt, vitest, eslint, playwright, vue-tsc: one PR a week for minor+patch, majors on their own.
+  # The npm ecosystem reads frontend/pnpm-lock.yaml (pnpm since 2026-12-10).
   - package-ecosystem: npm
     directory: "/frontend"
     schedule:
@@ -46,7 +47,8 @@ updates:
       # vue-tsc 3.x does not run on TypeScript 7 (ERR_PACKAGE_PATH_NOT_EXPORTED ./lib/tsc); bump by hand.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
-      # @types/node tracks the runtime major in .nvmrc (22); a newer major is wrong, not an update.
+      # @types/node majors by hand, to follow the runtime major in .nvmrc (24 since 2026-12-10;
+      # the types are still on 22 until that bump is made).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       # Nuxt majors are a migration (breaking config and layout), done deliberately, not by bot.

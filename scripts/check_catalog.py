@@ -56,7 +56,7 @@ from urllib.parse import urlsplit
 try:
     import yaml
 except ImportError:  # pragma: no cover
-    print("catalog: PyYAML is required (pip install pyyaml)", file=sys.stderr)
+    print("catalog: PyYAML is required (`make setup`, or `uv sync` in api/)", file=sys.stderr)
     sys.exit(2)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

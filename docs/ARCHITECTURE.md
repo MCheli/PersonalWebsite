@@ -4,8 +4,8 @@ How the code is put together and the rules that keep it that way. What the site 
 
 ## Stack
 
-- **Frontend** `frontend/`: Nuxt 4 (SSR, Nitro; Nuxt 3 directory layout via `srcDir`), Vue 3 `<script setup lang="ts">`, TypeScript strict, `@fontsource/jetbrains-mono` (self-hosted). ESLint via `@nuxt/eslint-config`; `nuxi typecheck` (vue-tsc 3 on TypeScript 5.9). Node 22 (`.nvmrc`, the image, CI).
-- **API** `api/`: Flask 3, flask-cors, requests, python-dotenv, gunicorn (2 workers in the image). Python 3.11 (`.python-version`, the image, CI). ruff for lint and format. `api/requirements.txt` is the pinned lockfile compiled from `requirements.in`.
+- **Frontend** `frontend/`: Nuxt 4 (SSR, Nitro; Nuxt 3 directory layout via `srcDir`), Vue 3 `<script setup lang="ts">`, TypeScript strict, `@fontsource/jetbrains-mono` (self-hosted). ESLint via `@nuxt/eslint-config`; `nuxi typecheck` (vue-tsc 3 on TypeScript 5.9). Node 24 (`.nvmrc`, the image, CI). pnpm 10 (`packageManager` in `frontend/package.json`, `frontend/pnpm-lock.yaml`; `frontend/.npmrc` sets `node-linker=hoisted` and npm's legacy peer handling).
+- **API** `api/`: Flask 3, flask-cors, requests, python-dotenv, gunicorn (2 workers in the image). Python 3.11 (`.python-version`, the image, CI). ruff for lint and format. Dependencies in `api/pyproject.toml` (runtime, plus a `dev` group for pytest, ruff, PyYAML and jsonschema), pinned by `api/uv.lock` (uv). The image installs the runtime group only, into the system Python.
 - **Content** `content/`: five JSON files and a JSON Schema per file. No database, no CMS.
 - **Scripts** `scripts/`: Python gates (`ledger_check.py`, `content_check.py`, `check_catalog.py`, `check_resume_pdf.py`) and Playwright scripts (`screenshot_tour.mjs`, `og_image.mjs`, `resume_pdf.mjs`, sharing `lib/browser.mjs`). Playwright is a frontend devDependency; the scripts resolve it from `frontend/node_modules`.
 - **Runtime**: two Docker images built from the repo root, deployed to the homelab R630's k3s cluster by Argo CD Image Updater (Watchtower until 2026-12-07). `docs/DEPLOYING.md` still describes the Watchtower path and needs a rewrite.
@@ -41,7 +41,7 @@ api/
 scripts/             the gates and the Playwright scripts; tests/ (pytest, incl. test_ssr.py against the build)
 artifacts/screens/   tour captures the ledger points at (artifacts/tmp/ is scratch, gitignored)
 docs/                PRODUCT.md · this file · CONTRIBUTING-FEATURES.md · DEPLOYING.md · REVIEW-2026-11-05.md · requirements/ledger.yaml
-.github/             workflows/docker-publish.yml · dependabot.yml (docker, github-actions, npm) · PULL_REQUEST_TEMPLATE.md
+.github/             workflows/docker-publish.yml · dependabot.yml (docker, github-actions, uv, npm) · PULL_REQUEST_TEMPLATE.md
 Makefile             every command an agent or Mark runs; `make help` lists them
 ```
 
@@ -52,7 +52,7 @@ Makefile             every command an agent or Mark runs; `make help` lists them
 | `personal-website` (`ghcr.io/mcheli/personal-website`) | `frontend/Dockerfile`, context = repo root | Nuxt SSR: `/`, `/resume`, `/projects`, `/privacy`, `public/` through Nitro | 3000 |
 | `flask-api` (`ghcr.io/mcheli/flask-api`) | `api/Dockerfile`, context = repo root | JSON content endpoints, `/weather`, `POST /contact` | 5000 |
 
-Both builds run from the repo root so `COPY content/` works: each Dockerfile does `rm -f ./content` (the dev symlink) and then `COPY content/ ./content/`. Both images run as non-root (`nuxtjs` / `appuser`), carry no curl, npm or npx, and answer a HEALTHCHECK (`wget --spider /` and `GET /health`). The frontend image serves `.output/public` through Nitro itself; there is no symlink hack. `.github/workflows/docker-publish.yml` builds both on every PR (smoke-tested, not pushed) and pushes on `main`; Watchtower on the R630 pulls `:latest`. The homelab nginx proxies `www.markcheli.com` → `personal-website:3000`, `flask.markcheli.com` → `flask-api:5000`, and `www.markcheli.com/api/` → `flask-api` (83rr-poweredge #31), which is why the frontend's default `apiBase` is the relative `/api`. Rollback and the after-deploy checks are in `docs/DEPLOYING.md`.
+Both builds run from the repo root so `COPY content/` works: each Dockerfile does `rm -f ./content` (the dev symlink) and then `COPY content/ ./content/`. Both images run as non-root (`nuxtjs` / `appuser`), carry no curl, npm, npx, pnpm or uv (pnpm runs in the frontend build stage only; uv is bind-mounted for the API's install step), and answer a HEALTHCHECK (`wget --spider /` and `GET /health`). The frontend image serves `.output/public` through Nitro itself; there is no symlink hack. `.github/workflows/docker-publish.yml` builds both on every PR (smoke-tested, not pushed) and pushes on `main`; Watchtower on the R630 pulls `:latest`. The homelab nginx proxies `www.markcheli.com` → `personal-website:3000`, `flask.markcheli.com` → `flask-api:5000`, and `www.markcheli.com/api/` → `flask-api` (83rr-poweredge #31), which is why the frontend's default `apiBase` is the relative `/api`. Rollback and the after-deploy checks are in `docs/DEPLOYING.md`.
 
 ## Content model
 
@@ -171,7 +171,7 @@ The bar is 390px with no horizontal scroll and every command reachable without a
 | `catalog-drift` | Mondays 09:00 UTC, `workflow_dispatch` | `check_catalog.py` with the URL check enforced; a failure emails Mark |
 | Friday 08:00 UTC schedule | | `test` then both images rebuilt with `pull` and `no-cache` so base-image fixes land |
 
-Dependabot (`.github/dependabot.yml`) opens weekly PRs for the Docker base images, GitHub Actions and npm.
+Dependabot (`.github/dependabot.yml`) opens weekly PRs for the Docker base images, GitHub Actions, uv (`api/uv.lock`) and npm (which reads `frontend/pnpm-lock.yaml`). CI installs with `uv sync --frozen` (setup-uv) and `pnpm install --frozen-lockfile` (pnpm/action-setup).
 
 ## Requirements ledger
 
