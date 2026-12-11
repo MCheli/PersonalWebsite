@@ -117,6 +117,11 @@ def rule_problems(contents: dict[str, dict]) -> list[str]:
                 out.append(
                     f"services.json: {s.get('name')}: external entries cannot list containers"
                 )
+            if (c.get("lanOnly") or s.get("lanOnly")) and "url" in s:
+                out.append(
+                    f"services.json: {s.get('name')}: LAN-only entries carry no url "
+                    "(the site must not publish internal hostnames)"
+                )
 
     resume = contents.get("resume.json", {})
     email = resume.get("basics", {}).get("email", "")

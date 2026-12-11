@@ -240,6 +240,9 @@ def test_profile_catalog_is_from_services_json(client):
     names = {svc["name"] for cat in data["categories"] for svc in cat["services"]}
     assert {"personal-website", "flask-api", "cookbook", "tallied"} <= names
     assert {"plex", "seafile", "grafana"} <= names
+    # LAN-only entries are listed without their internal hostnames (#306).
+    assert ".ops.markcheli.com" not in json.dumps(data)
+    assert "kernel" not in data.get("host", {})
 
     for cat in data["categories"]:
         assert cat["id"] and cat["title"]

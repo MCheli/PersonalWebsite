@@ -75,7 +75,9 @@ When an app is added to or removed from `MCheli/homelab-k8s` (what Argo CD deplo
 3. `make content-check`, `make catalog-check`, `make test-frontend` (`tests/commands.test.ts` renders every category and counts from the data; `scripts/tests/test_check_catalog.py` runs the diff on fixtures).
 4. `make build && make tour`; commit `artifacts/screens/cmd-services/`, `cmd-neofetch/` (container count) and `cmd-contact/` (public services).
 
-The `host` block (OS, kernel, CPU, memory) is typed by hand and not checked; update it when the server changes.
+A LAN-only service (`lanOnly: true`, or any service in a `lanOnly` category) is listed without a `url`: the site never publishes an internal `*.ops` hostname, and `make content-check` fails if one slips in.
+
+The `host` block (OS, CPU, memory; no kernel version, it goes stale and says nothing) is typed by hand and not checked; update it when the server changes.
 
 ## 5. Add a page
 

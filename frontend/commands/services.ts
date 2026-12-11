@@ -44,7 +44,7 @@ export const services: Command = {
       ...(c.host.repo !== undefined
         ? [kv([{ key: 'infra', value: [a(c.host.repo)] }])]
         : []),
-      muted(`Type a service name (plex, grafana, tallied-demo…) to open it. Updated ${c.updated}.`)
+      muted(`Type a service name (plex, seafile, tallied-demo…) to open it. Updated ${c.updated}.`)
     ]
   }
 }

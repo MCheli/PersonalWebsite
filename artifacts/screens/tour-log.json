@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-08T00:58:26.135Z",
-  "base": "http://127.0.0.1:53538",
+  "capturedAt": "2026-12-11T12:13:08.399Z",
+  "base": "http://127.0.0.1:57107",
   "captures": {
     "home/mobile": {
       "route": "/",
@@ -20,7 +20,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 1444,
+      "scrollHeight": 1420,
       "overflow": false,
       "file": "artifacts/screens/cmd-help/mobile.png"
     },
@@ -31,7 +31,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 1673,
+      "scrollHeight": 1649,
       "overflow": false,
       "file": "artifacts/screens/cmd-about/mobile.png"
     },
@@ -42,7 +42,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 3158,
+      "scrollHeight": 3133,
       "overflow": false,
       "file": "artifacts/screens/cmd-resume/mobile.png"
     },
@@ -53,7 +53,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 1761,
+      "scrollHeight": 1912,
       "overflow": false,
       "file": "artifacts/screens/cmd-projects/mobile.png"
     },
@@ -64,7 +64,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 4554,
+      "scrollHeight": 4619,
       "overflow": false,
       "file": "artifacts/screens/cmd-services/mobile.png"
     },
@@ -75,7 +75,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 1298,
+      "scrollHeight": 1274,
       "overflow": false,
       "file": "artifacts/screens/cmd-now/mobile.png"
     },
@@ -86,7 +86,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 1556,
+      "scrollHeight": 1602,
       "overflow": false,
       "file": "artifacts/screens/cmd-contact/mobile.png"
     },
@@ -97,7 +97,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 1107,
+      "scrollHeight": 1058,
       "overflow": false,
       "file": "artifacts/screens/cmd-neofetch/mobile.png"
     },
@@ -130,7 +130,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 7038,
+      "scrollHeight": 11051,
       "overflow": false,
       "file": "artifacts/screens/projects/mobile.png"
     },
@@ -141,7 +141,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 1299,
+      "scrollHeight": 1278,
       "overflow": false,
       "file": "artifacts/screens/privacy/mobile.png"
     },
@@ -163,7 +163,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 1234,
+      "scrollHeight": 1210,
       "overflow": false,
       "file": "artifacts/screens/cmd-help/desktop.png"
     },
@@ -174,7 +174,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 1128,
+      "scrollHeight": 1104,
       "overflow": false,
       "file": "artifacts/screens/cmd-about/desktop.png"
     },
@@ -185,7 +185,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 2004,
+      "scrollHeight": 1980,
       "overflow": false,
       "file": "artifacts/screens/cmd-resume/desktop.png"
     },
@@ -196,7 +196,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 1454,
+      "scrollHeight": 1542,
       "overflow": false,
       "file": "artifacts/screens/cmd-projects/desktop.png"
     },
@@ -207,7 +207,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 2797,
+      "scrollHeight": 2800,
       "overflow": false,
       "file": "artifacts/screens/cmd-services/desktop.png"
     },
@@ -218,7 +218,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 1017,
+      "scrollHeight": 993,
       "overflow": false,
       "file": "artifacts/screens/cmd-now/desktop.png"
     },
@@ -229,7 +229,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 1369,
+      "scrollHeight": 1393,
       "overflow": false,
       "file": "artifacts/screens/cmd-contact/desktop.png"
     },
@@ -240,7 +240,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 1221,
+      "scrollHeight": 1172,
       "overflow": false,
       "file": "artifacts/screens/cmd-neofetch/desktop.png"
     },
@@ -273,7 +273,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 4805,
+      "scrollHeight": 7387,
       "overflow": false,
       "file": "artifacts/screens/projects/desktop.png"
     },

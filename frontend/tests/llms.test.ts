@@ -64,5 +64,6 @@ describe('/llms-full.txt', () => {
     }
     const lan = content.catalog.categories.flatMap(c => c.services.filter(s => c.lanOnly === true || s.lanOnly === true))
     for (const service of lan) expect(full).not.toContain(`[${service.name}](`)
+    expect(full).not.toContain('.ops.markcheli.com')
   })
 })

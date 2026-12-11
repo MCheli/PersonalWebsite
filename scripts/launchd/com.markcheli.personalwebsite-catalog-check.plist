@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Daily markcheli.com catalog drift check (#313). Installed as
+     ~/Library/LaunchAgents/com.markcheli.personalwebsite-catalog-check.plist and loaded with
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.markcheli.personalwebsite-catalog-check.plist
+     Run now: launchctl kickstart -p gui/$(id -u)/com.markcheli.personalwebsite-catalog-check
+     It fetches MCheli/PersonalWebsite's origin/main into Mark's checkout (no branch switch) and runs
+     scripts/catalog_check_daily.sh as it is on origin/main, so a merged change to the script takes
+     effect the next morning whatever branch the checkout is on. The script pulls homelab-k8s, runs
+     check_catalog.py and pushes to ntfy only on drift or when it cannot run. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.markcheli.personalwebsite-catalog-check</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>d="$HOME/repos/PersonalWebsite"; s="$(/usr/bin/mktemp -t catalog-check-daily)" || exit 2; trap '/bin/rm -f "$s"' EXIT; /usr/bin/git -C "$d" fetch --quiet origin main &amp;&amp; /usr/bin/git -C "$d" show origin/main:scripts/catalog_check_daily.sh &gt; "$s" &amp;&amp; /bin/bash "$s"</string>
+  </array>
+  <!-- In Mark's login session, so git sees his GitHub sign-in and agent-op its service account. -->
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>40</integer></dict>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/Users/mcheli-mini/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>/Users/mcheli-mini</string>
+    <key>LANG</key><string>en_US.UTF-8</string>
+  </dict>
+  <key>WorkingDirectory</key><string>/Users/mcheli-mini</string>
+  <key>StandardOutPath</key><string>/Users/mcheli-mini/Library/Logs/personalwebsite-catalog-check.log</string>
+  <key>StandardErrorPath</key><string>/Users/mcheli-mini/Library/Logs/personalwebsite-catalog-check.log</string>
+  <key>ProcessType</key><string>Background</string>
+  <key>Nice</key><integer>5</integer>
+  <key>ExitTimeOut</key><integer>300</integer>
+</dict>
+</plist>

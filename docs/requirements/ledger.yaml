@@ -182,7 +182,8 @@ requirements:
     priority: p0
     visible: true
     done_means:
-      - "`services` (alias `homelab`) renders every category and service from content/services.json with counts derived from the data: a header line with the host name, the service count and the hardware; each category as a heading with a rule; one row per service with the name (a cyan link when it has a url, plain when it does not), the description in the muted colour beside it and repo/notes on a second muted line; a summary of counts per category; the hint 'Type a service name (plex, grafana, tallied-demo…) to open it.'"
+      - "`services` (alias `homelab`) renders every category and service from content/services.json with counts derived from the data: a header line with the host name, the service count and the hardware; each category as a heading with a rule; one row per service with the name (a cyan link when it has a url, plain when it does not), the description in the muted colour beside it and repo/notes on a second muted line; a summary of counts per category; the hint 'Type a service name (plex, seafile, tallied-demo…) to open it.'"
+      - "A LAN-only service (`lanOnly: true`, or any service in a `lanOnly` category) is listed by name with no link and no internal hostname anywhere public (terminal, SSR, llms.txt, API): such entries carry no `url` in services.json (`make content-check` fails otherwise) and `serviceHref` never links one. The host block carries no kernel version string."
       - "At 390px each row stacks (name, description, detail) with no horizontal scroll; at 1440px the rows are a two-column grid with a fixed name column so every category lines up."
     status: done
     evidence:
@@ -192,6 +193,10 @@ requirements:
       - "frontend/tests/commands.test.ts#each service is one table row: a link when it has a url, plain when it does not, repo on the detail line"
       - "frontend/tests/commands.test.ts#ends with the summary and the hint to type a service name"
       - "frontend/tests/commands.test.ts#reflects a changed fixture (count goes up)"
+      - "frontend/tests/useTerminal.test.ts#a LAN-only service has no public url, so its bare name opens nothing"
+      - "frontend/tests/llms.test.ts#links public services and leaves LAN-only ones as names"
+      - scripts/tests/test_content_check.py::test_lan_only_services_carry_no_url
+      - scripts/tests/test_content_check.py::test_lan_only_category_services_carry_no_url
       - "frontend/tests/components.test.ts#renders every block kind"
       - artifacts/screens/cmd-services/mobile.png
       - artifacts/screens/cmd-services/desktop.png
@@ -200,6 +205,7 @@ requirements:
       - "2026-11-05: closed after the merge; tour captures from `make tour` at 390px/1440px; SSR checks in scripts/tests/test_ssr.py run against the built server."
       - "2026-11-06: `services` is the primary name again and `homelab` the alias (Mark: 'the services command that showed all the stuff on the server — I used that a lot — bring it back'); the chip, help, sitemap (?cmd=services) and the tour capture (cmd-services, cmd-homelab removed) follow. Output reworked as a `table` block (commands/services.ts, TerminalOutput.vue): host/counts/hardware header, category headings with rules, one row per service, summary, hint."
       - "2026-12-07: container counts dropped from the header, `neofetch` and the SSR homelab paragraph: the server moved from Docker Compose to k3s, so a container count no longer describes it and would go stale. Catalog copy updated for the move (Argo CD, CloudNativePG, the edge; Watchtower removed); captures re-taken."
+      - "2026-12-11 (Tasks #306): the public site still showed the LAN-only `*.ops.markcheli.com` hostnames (SSR text, the API's /services and /profile, the bundle) and a `6.8.0-generic` kernel string in `neofetch`. The `url` is gone from every LAN-only entry (entries kept, no link), a content-check rule keeps it out, the kernel field is gone from services.json, its schema and `neofetch`; the services hint names seafile instead of grafana, which no longer opens anything."
   - id: SHOW-007
     title: now command
     job: show
@@ -475,6 +481,7 @@ requirements:
     done_means:
       - "`make catalog-check` (scripts/check_catalog.py) reads a local MCheli/homelab-k8s checkout (`--k8s`, $HOMELAB_K8S_DIR or ~/repos/homelab-k8s), collects the Deployment/StatefulSet/DaemonSet/CloudNativePG Cluster names of every Argo CD Application (Helm-chart Applications count under their own name), and fails listing (a) workloads not in services.json and (b) catalog entries Argo CD does not deploy; a catalog name may also match a sidecar container; `external: true` entries and `containers: []` entries are skipped, and the workloads in `NOT_SHOWN` (ones Mark keeps off the site, e.g. house-transcriber, 2026-11-22) need no entry. Without a checkout the diff is skipped with a warning (`--require-inventory` fails instead). It also HEAD/GETs every public https url in services.json and projects.json and fails on non-2xx/3xx (LAN-only urls skipped; a service's `checkPath` is probed instead of its root; LinkedIn's bot-wall statuses 999/429 count as alive for that host only)."
       - "A unit test runs the inventory read and the diff on a fixture homelab-k8s tree. CI runs the check on PRs (url check allowed to warn) and weekly on a schedule (hard fail); CI has no homelab-k8s access, so there the inventory diff is skipped and runs on the Mac mini."
+      - "On the Mac mini the inventory diff runs daily: the LaunchAgent com.markcheli.personalwebsite-catalog-check (scripts/launchd/) runs scripts/catalog_check_daily.sh from origin/main, which pulls homelab-k8s and PersonalWebsite (--ff-only, never switching branches), runs check_catalog.py --require-inventory --no-urls on origin/main's catalog and pushes one ntfy alert (topic homelab, priority 3) only on drift or when the check cannot run."
     status: done
     evidence:
       - scripts/tests/test_check_catalog.py::test_read_inventory_follows_applications_and_kustomizations
@@ -490,12 +497,15 @@ requirements:
       - scripts/tests/test_check_catalog.py::test_bot_wall_host_still_fails_on_other_errors
       - scripts/tests/test_check_catalog.py::test_main_run_against_fixture_checkout
       - scripts/check_catalog.py
+      - scripts/catalog_check_daily.sh
+      - scripts/launchd/com.markcheli.personalwebsite-catalog-check.plist
       - .github/workflows/docker-publish.yml
     notes:
       - "2026-11-05: the catalog listed marimo and a voice-ai category that no longer exist, and missed uptime-kuma, ntfy, Dependency-Track, ASA and four databases."
       - "2026-11-05: scripts/check_catalog.py fetches docker-compose.yml plus every per-entry `compose` override from MCheli/83rr-poweredge main (or --offline <checkout>), diffs container_name values, then HEAD/GETs public https urls (401/403 count as alive behind Cloudflare/SSO). The 39 containers in the compose files all match the catalog today. CI: --urls-warn-only in the test job; the catalog-drift job (Mondays 09:00 UTC) fails hard."
       - "2026-11-23: the Monday job had failed since 2026-11-14 on two URLs that were not broken: LinkedIn answers bots with 999 (429 from GitHub runners) and flask.markcheli.com has no page at /. Fix: `checkPath: /health` on the flask-api entry (the check probes it, the site still links the root) and BOT_WALL_HOSTS/BOT_WALL_STATUSES in check_catalog.py (999/429 alive for linkedin.com only; 404, 5xx and connection errors still fail)."
       - "2026-12-07: after the k3s + Argo CD move the check still passed but tested the wrong thing: it read 83rr-poweredge's compose files, now stopped rollback copies (profile legacy-k8s-moved) due for deletion. It now reads homelab-k8s (argocd/applications + the kustomizations they point at): 49 workloads, all accounted for after cadvisor became `containers: []` (the kubelet's), homelab-infra claims server-site, cloudnative-pg is checked as its Helm Application, openclaw lost its `compose` override, and NOT_SHOWN took the workloads that were never in compose and never on the site (basic-memory, obsidian-sync-notes/-raw, control-page, control-actions, registry, server-site-preview, kube-state-metrics), pending Mark. Cross-checked against `kubectl get deploy,sts,ds -A` on the R630. CI cannot read the private repo, so there the diff is skipped with a warning."
+      - "2026-12-11 (Tasks #313): the diff only ran when someone typed `make catalog-check` on the Mac mini. scripts/catalog_check_daily.sh + the LaunchAgent run it every morning at 07:40 and alert through ntfy the way dotfiles/bin/claude-health does (agent-op token, mode-600 curl header file). Installed in ~/Library/LaunchAgents, bootstrapped and kickstarted once on 2026-12-11; result in the PR."
 
   - id: MAINT-002
     title: Requirements ledger gate

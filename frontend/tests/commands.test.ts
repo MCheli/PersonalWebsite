@@ -198,7 +198,7 @@ describe('services', () => {
   it('ends with the summary and the hint to type a service name', async () => {
     const text = await runText('services')
     expect(text).toMatch(/Summary: .*\(\d+ total\)/)
-    expect(text).toContain('Type a service name (plex, grafana, tallied-demo…) to open it.')
+    expect(text).toContain('Type a service name (plex, seafile, tallied-demo…) to open it.')
   })
 
   it('reflects a changed fixture (count goes up)', async () => {
@@ -292,7 +292,7 @@ describe('neofetch, whoami, ls, exit, history, clear', () => {
     const text = blocksText(out)
     expect(text).toContain(content.catalog.host.hardware)
     expect(text).toContain(content.catalog.host.os)
-    expect(text).toContain(content.catalog.host.kernel)
+    expect(text).not.toContain('Kernel')
   })
 
   it('whoami is one line from resume.json', async () => {
