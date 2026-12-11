@@ -132,7 +132,6 @@ export interface Host {
   displayName: string
   hardware: string
   os: string
-  kernel: string
   cpu: string
   memory: string
   stack: string

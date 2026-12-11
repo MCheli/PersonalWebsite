@@ -6,7 +6,7 @@ Read first:
 
 - [`docs/PRODUCT.md`](docs/PRODUCT.md) — what the site is for, what it must say, what it must not do. Source of truth for scope.
 - [`docs/requirements/ledger.yaml`](docs/requirements/ledger.yaml) — every requirement with status and evidence (a test, and a tour screenshot for anything visible). `make ledger-check` validates it.
-- [`docs/DEPLOYING.md`](docs/DEPLOYING.md) — deploy and rollback notes from the Docker Compose days. Since 2026-12-07 the homelab runs k3s and the images roll out through Argo CD (see [CI](#ci)); that file hasn't caught up yet.
+- [`docs/DEPLOYING.md`](docs/DEPLOYING.md) — how a merge reaches the homelab's k3s cluster (GitHub Actions → ghcr.io → Argo CD Image Updater → Argo CD), how to roll back, and the daily catalog check on the Mac mini.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/CONTRIBUTING-FEATURES.md`](docs/CONTRIBUTING-FEATURES.md) — how the code is laid out and how to add a command, a project, a page or an endpoint.
 - [`CLAUDE.md`](CLAUDE.md) — the agent-facing summary: rules, quick start, layout.
 

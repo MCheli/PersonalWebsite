@@ -92,7 +92,7 @@ export const validateProjects = (raw: unknown): ProjectsFile => {
 export const validateCatalog = (raw: unknown): Catalog => {
   const file = 'services.json'
   const root = requireKeys(file, raw, ['updated', 'host', 'categories'])
-  requireKeys(file, root.host, ['name', 'displayName', 'hardware', 'os', 'kernel', 'cpu', 'memory', 'stack'], 'host.')
+  requireKeys(file, root.host, ['name', 'displayName', 'hardware', 'os', 'cpu', 'memory', 'stack'], 'host.')
   const seen = new Set<string>()
   requireArray(file, root.categories, 'categories').forEach((c, i) => {
     const category = requireKeys(file, c, ['id', 'title', 'services'], `categories[${i}].`)
@@ -184,7 +184,8 @@ export const promptUser = (resume: Resume): string =>
 
 /** Everything a link to a service needs: urls in the catalog may omit the scheme (minecraft:25565). */
 export const serviceHref = (service: Service): string | undefined => {
-  if (service.url === undefined) return undefined
+  // LAN-only entries carry no url (content-check enforces it); never link one even if it slips in.
+  if (service.url === undefined || service.lanOnly === true) return undefined
   return service.url.startsWith('http') ? service.url : `https://${service.url}`
 }
 

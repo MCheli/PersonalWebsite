@@ -17,7 +17,6 @@ export const neofetchBlocks = (content: SiteContent): OutputBlock[] => {
     kv([
       { key: 'Host', value: [host.hardware] },
       { key: 'OS', value: [host.os] },
-      { key: 'Kernel', value: [host.kernel] },
       { key: 'CPU', value: [host.cpu] },
       { key: 'Memory', value: [host.memory] },
       { key: 'Stack', value: [host.stack] },

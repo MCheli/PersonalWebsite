@@ -95,6 +95,22 @@ def test_services_rules(content_copy):
     assert any("email" in p for p in problems(content_copy))
 
 
+def test_lan_only_services_carry_no_url(content_copy):
+    def lan_service_with_url(d):
+        d["categories"][0]["services"][0].update(lanOnly=True)
+
+    edit(content_copy, "services.json", lan_service_with_url)
+    assert any("LAN-only entries carry no url" in p for p in problems(content_copy))
+
+
+def test_lan_only_category_services_carry_no_url(content_copy):
+    def lan_category_with_url(d):
+        d["categories"][0]["lanOnly"] = True
+
+    edit(content_copy, "services.json", lan_category_with_url)
+    assert any("LAN-only entries carry no url" in p for p in problems(content_copy))
+
+
 def test_now_rules(content_copy):
     edit(content_copy, "now.json", lambda d: d.__setitem__("items", []))
     assert any("items" in p for p in problems(content_copy))

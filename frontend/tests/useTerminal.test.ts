@@ -73,8 +73,14 @@ describe('useTerminal', () => {
 
   it('a bare service name opens it through the injected open', async () => {
     const { terminal, open } = make()
+    await terminal.run('plex')
+    expect(open).toHaveBeenCalledWith('https://videos.markcheli.com')
+  })
+
+  it('a LAN-only service has no public url, so its bare name opens nothing', async () => {
+    const { terminal, open } = make()
     await terminal.run('grafana')
-    expect(open).toHaveBeenCalledWith('https://dashboard.ops.markcheli.com')
+    expect(open).not.toHaveBeenCalled()
   })
 
   describe('history navigation', () => {

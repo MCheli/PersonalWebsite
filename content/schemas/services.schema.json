@@ -44,9 +44,6 @@
           "type": "string",
           "minLength": 1
         },
-        "kernel": {
-          "type": "string"
-        },
         "cpu": {
           "type": "string"
         },
@@ -131,7 +128,8 @@
           "$ref": "#/definitions/httpsUrl"
         },
         "lanOnly": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Reachable from the home network only. A LAN-only entry (or any entry in a lanOnly category) carries no url: the site never publishes an internal hostname."
         },
         "external": {
           "type": "boolean",
