@@ -291,5 +291,6 @@ jobs:
           [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ]
           for ep in /resume /projects /services /profile /now; do curl -fsS -o /dev/null "http://127.0.0.1:5000$ep"; done
           docker run --rm --entrypoint sh "$IMAGE" -c '! command -v curl'
-          docker run --rm --entrypoint python "$IMAGE" -c "import setuptools; print('setuptools', setuptools.__version__)"
+          # pip, setuptools and wheel are removed from the image (scanner findings, unused at runtime)
+          docker run --rm --entrypoint python "$IMAGE" -c "import importlib.util as u, sys; left = [m for m in ('pip', 'setuptools', 'wheel') if u.find_spec(m)]; print('left in image:', left); sys.exit(1 if left else 0)"
           docker image inspect -f 'image size: {{.Size}} bytes' "$IMAGE"
