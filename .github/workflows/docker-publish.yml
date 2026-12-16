@@ -25,13 +25,16 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Jobs run on the self-hosted runners on Mark's R630 (label r630, free). A pull request
+# from a fork runs on GitHub's runners instead, so an outside contributor's code never
+# runs on the server (MCheli/.github README, "Runs, permissions and cost").
 jobs:
   # The same list as `make pre-commit`. Both images publish only after this passes,
   # on push and on the weekly rebuild alike.
   test:
     # The Monday schedule is the drift check only; the Friday one rebuilds the images.
     if: github.event_name != 'schedule' || github.event.schedule == '0 8 * * 5'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork == true && 'ubuntu-latest' || 'r630' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,7 +45,15 @@ jobs:
       # doesn't run astral-sh/setup-uv). uv fetches the Python in .python-version (3.11) and
       # installs api/uv.lock exactly.
       - name: Install uv
-        run: pipx install uv==0.13.13
+        # GitHub's runners have pipx; the self-hosted runner image doesn't, so there uv comes from
+        # its release tarball, checked against the pinned SHA-256 of 0.13.13.
+        run: |
+          if command -v pipx >/dev/null; then pipx install uv==0.13.13; exit 0; fi
+          curl -fsSLo "$RUNNER_TEMP/uv.tgz" https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz
+          echo "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9  $RUNNER_TEMP/uv.tgz" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin"
+          tar xzf "$RUNNER_TEMP/uv.tgz" -C "$HOME/.local/bin" --strip-components=1
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install API dependencies
         working-directory: api
@@ -110,7 +121,7 @@ jobs:
   # Screenshot tour on every PR: the built site at 390px and 1440px, downloadable from the run.
   tour:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork == true && 'ubuntu-latest' || 'r630' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -153,7 +164,7 @@ jobs:
   # A failure emails the repo owner (GitHub's scheduled-workflow failure notification).
   catalog-drift:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 9 * * 1')
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork == true && 'ubuntu-latest' || 'r630' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -161,7 +172,15 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        run: pipx install uv==0.13.13
+        # GitHub's runners have pipx; the self-hosted runner image doesn't, so there uv comes from
+        # its release tarball, checked against the pinned SHA-256 of 0.13.13.
+        run: |
+          if command -v pipx >/dev/null; then pipx install uv==0.13.13; exit 0; fi
+          curl -fsSLo "$RUNNER_TEMP/uv.tgz" https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz
+          echo "f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9  $RUNNER_TEMP/uv.tgz" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin"
+          tar xzf "$RUNNER_TEMP/uv.tgz" -C "$HOME/.local/bin" --strip-components=1
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies
         working-directory: api
@@ -174,7 +193,7 @@ jobs:
     needs: test
     # Argo CD Image Updater rolls out :latest, so only main ever publishes (manual runs on other branches skip).
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork == true && 'ubuntu-latest' || 'r630' }}
     permissions:
       contents: read
       packages: write
@@ -237,7 +256,7 @@ jobs:
   build-api:
     needs: test
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork == true && 'ubuntu-latest' || 'r630' }}
     permissions:
       contents: read
       packages: write
