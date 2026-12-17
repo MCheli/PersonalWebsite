@@ -85,7 +85,7 @@
         },
         {
           "name": "agent-sessions",
-          "description": "Claude Code sessions as Kubernetes Jobs, one pod each: started from a chat, by a schedule, or by a real alert to look into it",
+          "description": "Claude Code sessions as Kubernetes Jobs, one pod each, started from a chat or by a real alert to look into it",
           "containers": []
         },
         {
