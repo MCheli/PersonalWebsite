@@ -84,6 +84,12 @@
           "containers": ["mcp-directory", "session-dispatch", "imessage-mcp"]
         },
         {
+          "name": "games-portal",
+          "url": "https://games.markcheli.com",
+          "description": "Friends sign in with Google and turn the game servers on for a set time, or off, without asking me — FastAPI + Vue 3 + Postgres",
+          "repo": "https://github.com/MCheli/games-portal"
+        },
+        {
           "name": "agent-sessions",
           "description": "Claude Code sessions as Kubernetes Jobs, one pod each, started from a chat or by a real alert to look into it",
           "containers": []
@@ -141,11 +147,11 @@
         {
           "name": "minecraft",
           "url": "minecraft.markcheli.com:25565",
-          "description": "Paper server (Java), 2GB"
+          "description": "Paper server (Java), 2GB; off until someone starts it in the games portal"
         },
         {
           "name": "asa",
-          "description": "ARK: Survival Ascended dedicated server (private)"
+          "description": "ARK: Survival Ascended dedicated server (private); off until someone starts it in the games portal"
         }
       ]
     },
@@ -265,6 +271,10 @@
         {
           "name": "tasks-demo-db",
           "description": "Postgres for the Tasks demo (CloudNativePG)"
+        },
+        {
+          "name": "games-portal-db",
+          "description": "Postgres for the games portal (CloudNativePG)"
         },
         {
           "name": "energy-monitor-db",

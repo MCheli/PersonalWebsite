@@ -89,11 +89,10 @@ NOT_SHOWN: dict[str, str] = {
     "registry": "2026-12-07: local registry for server-built images",
     "server-site-preview": "2026-12-07: preview of server.markcheli.com",
     "kube-state-metrics": "2026-12-07: cluster state for Prometheus",
-    # 2026-12-17: proposed in the portfolio PR, pending Mark's yes on review (the merge is
-    # the say-so): games.markcheli.com is still being built and its repo is private, so it
-    # stays off the site until both change.
-    "games-portal": "2026-12-17: games.markcheli.com; in progress, private repo",
-    "games-portal-db": "2026-12-17: Postgres for the games portal; in progress",
+    # 2026-12-17: deployed while the portfolio PR was open; it shows Mark's own health data,
+    # so it stays off until he decides (the merge of that PR is the say-so for these two).
+    "health": "2026-12-17: health.markcheli.com; personal, pending Mark's call",
+    "health-db": "2026-12-17: Postgres for the health dashboard",
 }
 WORKLOAD_KINDS = {"Deployment", "StatefulSet", "DaemonSet"}
 CNPG_API = "postgresql.cnpg.io/"

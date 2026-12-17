@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-17T11:47:38.449Z",
-  "base": "http://127.0.0.1:33207",
+  "capturedAt": "2026-12-17T12:42:26.135Z",
+  "base": "http://127.0.0.1:37881",
   "captures": {
     "home/mobile": {
       "route": "/",
@@ -64,7 +64,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 4915,
+      "scrollHeight": 5157,
       "overflow": false,
       "file": "artifacts/screens/cmd-services/mobile.png"
     },
@@ -86,7 +86,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 1455,
+      "scrollHeight": 1479,
       "overflow": false,
       "file": "artifacts/screens/cmd-contact/mobile.png"
     },
@@ -130,7 +130,7 @@
       "status": 200,
       "scrollWidth": 390,
       "innerWidth": 390,
-      "scrollHeight": 11222,
+      "scrollHeight": 12104,
       "overflow": false,
       "file": "artifacts/screens/projects/mobile.png"
     },
@@ -207,7 +207,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 3018,
+      "scrollHeight": 3139,
       "overflow": false,
       "file": "artifacts/screens/cmd-services/desktop.png"
     },
@@ -229,7 +229,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 1393,
+      "scrollHeight": 1417,
       "overflow": false,
       "file": "artifacts/screens/cmd-contact/desktop.png"
     },
@@ -273,7 +273,7 @@
       "status": 200,
       "scrollWidth": 1440,
       "innerWidth": 1440,
-      "scrollHeight": 7638,
+      "scrollHeight": 8201,
       "overflow": false,
       "file": "artifacts/screens/projects/desktop.png"
     },
