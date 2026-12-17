@@ -139,6 +139,54 @@
       "featured": false
     },
     {
+      "slug": "games-portal",
+      "name": "Games portal",
+      "tagline": "Friends turn my game servers on and off themselves, instead of messaging me and waiting.",
+      "description": "ARK and Minecraft run on the homelab, and ARK alone holds about 12 GB of memory while nobody is playing, so both sit off until someone wants them. Friends sign in with Google and see only the games they are on the list for. They start one for a few hours or a few days, and it turns itself off when the time runs out. A reconciler loop keeps each game where its timer says, from state kept in Postgres, so a timer that ends while the portal is down is still enforced. Each card says in plain words what the server is doing, from starting up to ready to join, with a filtered view of its log. The look is an old arcade, in pure CSS.",
+      "highlights": [
+        "The portal can only scale its games to 0 or 1: its Kubernetes Role is pinned to each game's Deployment, and an admission policy refuses anything else, so even a compromised portal can't change what a game runs",
+        "Server logs are filtered before they reach the browser: commands and credentials dropped, addresses and emails redacted",
+        "Every button press, scale and admin change goes in an audit log"
+      ],
+      "stack": [
+        "FastAPI",
+        "Vue 3",
+        "Tailwind CSS",
+        "Postgres",
+        "Kubernetes",
+        "Argo CD"
+      ],
+      "repo": "https://github.com/MCheli/games-portal",
+      "url": "https://games.markcheli.com",
+      "status": "active",
+      "started": "2026-12",
+      "featured": false
+    },
+    {
+      "slug": "health",
+      "name": "Health dashboard",
+      "tagline": "My own Apple Health data as two scores, physical and mental, to see which way things are heading over months, not days.",
+      "description": "A private dashboard for data I already collect. It reads the daily Apple Health export and a few everyday signals, and turns them into two scores out of 100, physical and mental, with most parts weighed against published reference ranges. Old data counts for less as it ages, so a gap shows up in the score instead of hiding, and each score says how much fresh data is behind it. The scores describe trends; they are not a diagnosis. Only people I add can sign in with Google, sharing is read-only and per person, and an MCP endpoint lets Claude write a nightly review.",
+      "highlights": [
+        "Public code, private data: the repo holds the code, the scoring method and synthetic test data; real readings live only in the app's database",
+        "The scoring config is versioned, and changing it recomputes the history under the new version",
+        "Message text, names and places are read only to count, never stored"
+      ],
+      "stack": [
+        "FastAPI",
+        "Vue 3",
+        "TypeScript",
+        "Tailwind CSS",
+        "Postgres",
+        "MCP"
+      ],
+      "repo": "https://github.com/MCheli/health",
+      "url": "https://health.markcheli.com",
+      "status": "active",
+      "started": "2026-12",
+      "featured": false
+    },
+    {
       "slug": "mcp-oauth",
       "name": "mcp-oauth",
       "tagline": "One OAuth sign-in for all my claude.ai connectors, copied into each app so each keeps its own allowlist and tokens.",

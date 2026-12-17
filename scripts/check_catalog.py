@@ -89,11 +89,6 @@ NOT_SHOWN: dict[str, str] = {
     "registry": "2026-12-07: local registry for server-built images",
     "server-site-preview": "2026-12-07: preview of server.markcheli.com",
     "kube-state-metrics": "2026-12-07: cluster state for Prometheus",
-    # 2026-12-17: proposed in the portfolio PR, pending Mark's yes on review (the merge is
-    # the say-so): games.markcheli.com is still being built and its repo is private, so it
-    # stays off the site until both change.
-    "games-portal": "2026-12-17: games.markcheli.com; in progress, private repo",
-    "games-portal-db": "2026-12-17: Postgres for the games portal; in progress",
 }
 WORKLOAD_KINDS = {"Deployment", "StatefulSet", "DaemonSet"}
 CNPG_API = "postgresql.cnpg.io/"
