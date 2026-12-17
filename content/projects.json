@@ -1,6 +1,6 @@
 {
   "$comment": "Portfolio projects. Single source of truth for the terminal's `projects` command, the /projects page, the SSR crawler content and the Flask /projects endpoint. Order = display order; `featured` projects come first in summaries. `slug` is what `projects <slug>` and `open <slug>` accept. Keep descriptions factual; link to repos so the code speaks for itself.",
-  "updated": "2026-12-10",
+  "updated": "2026-12-17",
   "projects": [
     {
       "slug": "tallied",
@@ -59,9 +59,10 @@
       "slug": "homelab",
       "name": "83RR PowerEdge homelab",
       "tagline": "A Dell R630 in my basement that runs this site and everything else I build, from manifests in git.",
-      "description": "The server this site runs on. In December 2026 it moved from Docker Compose to single-node Kubernetes (k3s): Argo CD deploys every app from a git repo, so what is merged is what runs, and a rollback is a reverted commit. Images build in GitHub Actions, Argo CD Image Updater rolls them out, and readiness probes decide when a new one takes traffic. Each app with a database gets its own Postgres under CloudNativePG. Backups go nightly to the NAS and to an encrypted off-site copy that is restore-tested every week. Cloudflare sits in front of the public sites, the admin tools never leave the home network, and Prometheus, Grafana, OpenSearch and Uptime Kuma send alerts to my phone. Claude Code agents handle the routine maintenance and a weekly security sweep, always through pull requests. The architecture, the decisions behind it and the security approach are written up at server.markcheli.com.",
+      "description": "The server this site runs on. In December 2026 it moved from Docker Compose to single-node Kubernetes (k3s): Argo CD deploys every app from a git repo, so what is merged is what runs, and a rollback is a reverted commit. Images build in GitHub Actions, on runners in the same cluster, Argo CD Image Updater rolls them out, and readiness probes decide when a new one takes traffic. Each app with a database gets its own Postgres under CloudNativePG. Backups go nightly to the NAS and to an encrypted off-site copy (the app databases every four hours) that is restore-tested every week. Cloudflare sits in front of the public sites, the admin tools never leave the home network, and Prometheus, Grafana, OpenSearch and Uptime Kuma send alerts to my phone. Claude Code agents mostly run on the server too, one Kubernetes Job per session: they do the routine maintenance and a weekly security sweep through pull requests, and a real alert usually starts one within a couple of minutes to work out what happened. The architecture, the decisions behind it and the security approach are written up at server.markcheli.com.",
       "highlights": [
         "GitOps: the cluster is whatever the repo says, and undoing a change is a git revert",
+        "CI for my repos runs here too: a throwaway pod per job, scratch space in memory and a Docker Hub cache; public repos get their own locked-down runners, and pull requests from forks still run on GitHub's machines",
         "The linked repo holds the host config (backups, firewall, UPS) and the Compose setup the server ran on until December 2026",
         "Run `homelab` in the terminal for the full catalog"
       ],
@@ -75,7 +76,8 @@
         "Prometheus",
         "Grafana",
         "OpenSearch",
-        "GitHub Actions"
+        "GitHub Actions",
+        "Actions Runner Controller"
       ],
       "repo": "https://github.com/MCheli/83rr-poweredge",
       "url": "https://server.markcheli.com",
@@ -87,7 +89,7 @@
       "slug": "83rr-control",
       "name": "83rr control",
       "tagline": "A status and control page for the homelab: what runs, how healthy it is, and a few safe buttons for when it isn't.",
-      "description": "One page that answers \"is the server OK?\" at a glance. A live map shows every pod as a hexagon, coloured by memory, CPU, network, health or time since deploy, in 2D or 3D; other tabs cover deploys, alerts, host metrics, uptime, certificates, backups and logs. Looking needs no sign-in. Signed in, Sync, Restart, Roll back and Resume auto-sync work on allowlisted apps, through a separate action service that keeps an audit log. Alerts are grouped into incidents, each with a note on what it turned out to be. The same data and actions are also a claude.ai connector.",
+      "description": "One page that answers \"is the server OK?\" at a glance. A live map shows every pod as a hexagon, coloured by memory, CPU, network, health or time since deploy, or in 3D as a small city coloured by status; other tabs cover deploys, alerts, host metrics, uptime, certificates, backups and logs. Looking needs no sign-in. Signed in, Sync, Restart, Roll back and Resume auto-sync work on allowlisted apps, through a separate action service that keeps an audit log. Alerts are grouped into incidents, each with a note on what it turned out to be, and a real one starts a Claude Code session on the server that checks it at the source and writes that note; it may restart or re-sync an allowlisted app, within limits the server enforces. In the 3D view, every Claude session at work flies as a small drone over the app it is working on. The same data and actions are also a claude.ai connector.",
       "highlights": [
         "The page's own backend can only read Kubernetes; every action is a signed request to a separate service with its own narrow ServiceAccount",
         "A data source that fails shows as unavailable in its own panel and never takes the page down",
