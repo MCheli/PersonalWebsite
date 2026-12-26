@@ -381,6 +381,20 @@ def test_contact_rejects_non_json_body(client, contact):
     assert contact == []
 
 
+def test_contact_rejects_oversized_body(client, contact):
+    limit = app.config["MAX_CONTENT_LENGTH"]
+    assert limit == 64 * 1024
+    response = post_contact(client, {**GOOD_CONTACT, "message": "m" * (limit + 1)})
+    assert response.status_code == 413
+    assert json.loads(response.data)["error"] == "Request body too large"
+    assert contact == []
+
+
+def test_responses_carry_nosniff(client):
+    for path in ("/health", "/resume", "/no-such-endpoint"):
+        assert client.get(path).headers.get("X-Content-Type-Options") == "nosniff"
+
+
 def test_contact_rate_limit_per_ip(client, contact):
     for _ in range(3):
         assert post_contact(client, GOOD_CONTACT, **{"X-Real-IP": "203.0.113.7"}).status_code == 200
