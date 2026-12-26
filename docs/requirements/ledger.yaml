@@ -645,7 +645,10 @@ requirements:
       - "frontend/tests/seo.test.ts#title and description derive from resume.json basics"
       - scripts/tests/test_ssr.py::test_no_third_party_requests_on_page_load
       - scripts/tests/test_ssr.py::test_security_headers_present
+      - api/test_app.py::test_responses_carry_nosniff
+      - api/test_app.py::test_contact_rejects_oversized_body
     notes:
+      - "2026-12-26: the API answers every route with nosniff and reads no request body over 64 KiB (413)."
       - "2026-11-05: @fontsource/jetbrains-mono (latin 400/500/700) in nuxt.config css; Google Fonts link and preconnects removed; headers unchanged. Needs the build-smoke grep for fonts.googleapis.com on the tooling side to close."
       - "2026-11-05: closed after the merge; tour captures from `make tour` at 390px/1440px; SSR checks in scripts/tests/test_ssr.py run against the built server."
   - id: NFR-MOB-001

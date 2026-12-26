@@ -24,6 +24,9 @@ load_dotenv()
 
 app = Flask(__name__)
 CORS(app)
+# The only body the API reads is the contact form (a 2,000-character message at most, a few KiB
+# even fully \u-escaped); anything larger is answered 413 before it is read.
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
 # Weather API configuration
 WEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY", "demo-key")
@@ -356,6 +359,18 @@ def post_contact():
         )
         return jsonify({"error": "Could not deliver the message"}), 502
     return jsonify({"ok": True})
+
+
+@app.after_request
+def no_sniff(response):
+    """Every answer is JSON; tell browsers not to guess another type."""
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    return response
+
+
+@app.errorhandler(413)
+def too_large(_error):
+    return jsonify({"error": "Request body too large", "timestamp": now_iso()}), 413
 
 
 @app.errorhandler(404)

@@ -209,6 +209,7 @@ Evidence forms (`scripts/ledger_check.py`):
 - The API never returns or logs `OPENWEATHER_API_KEY` or `NTFY_PUBLISH_TOKEN`; `redact_api_key` runs on every logged exception and `api/test_app.py` proves it for both.
 - `/weather` is cached so the public, CORS-open endpoint cannot be used to burn the metered key one call per request.
 - `POST /contact` validates lengths and the email shape, rate-limits per IP, refuses to run without a token (503, logged) and never stores a message.
+- The API reads no request body over 64 KiB (`MAX_CONTENT_LENGTH`; `413 {error}` otherwise) and answers every route with `X-Content-Type-Options: nosniff`.
 - Both containers run as non-root with no curl, npm or shell tooling the runtime does not need; the frontend answers with nosniff, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, a referrer policy and a permissions policy on every route.
 - No third-party request on page load: the font is self-hosted and `test_no_third_party_requests_on_page_load` greps the built HTML.
 - Command output never becomes HTML: blocks render through interpolation and real anchors (`components.test.ts`, "escapes text instead of injecting HTML").

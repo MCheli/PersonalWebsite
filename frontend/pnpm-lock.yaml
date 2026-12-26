@@ -2042,11 +2042,6 @@ packages:
       srvx:
         optional: true
 
-  cssesc@3.0.0:
-    resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
-    engines: {node: '>=4'}
-    hasBin: true
-
   cssnano@9.9.0:
     resolution: {integrity: sha512-JS914Th2NRk2979JHJvbE3UjPtLmyXtPnr23NNul9BOQwEt9r/A2aM1STrKtKHAPc3XRaUDwMoqkXnjEpgHkAw==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
@@ -3231,8 +3226,8 @@ packages:
     peerDependencies:
       postcss: ^8.5.30
 
-  postcss-selector-parser@7.1.7:
-    resolution: {integrity: sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g==}
+  postcss-selector-parser@7.2.1:
+    resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
     engines: {node: '>=4'}
 
   postcss-value-parser@4.2.0:
@@ -5806,7 +5801,7 @@ snapshots:
   '@vitejs/devtools-kit@0.8.3(@devframes/agentic@1.4.0(devframe@1.4.0))(cac@7.1.0)':
     dependencies:
       '@devframes/hub': 1.4.0(@devframes/agentic@1.4.0(devframe@1.4.0))(devframe@1.4.0)
-      devframe: 1.4.0(@devframes/agentic@1.4.0)(cac@7.1.0)
+      devframe: 1.4.0(@devframes/agentic@1.4.0(devframe@1.4.0))(cac@7.1.0)
       local-pkg: 2.0.0
       nostics: 1.4.0
       package-manager-detector: 1.9.0
@@ -5829,7 +5824,7 @@ snapshots:
       '@devframes/plugin-terminals': 1.4.0(@devframes/hub-ui@1.4.0(@devframes/hub@1.4.0(devframe@1.4.0))(@devframes/json-render@1.4.0(@devframes/hub@1.4.0(devframe@1.4.0))(devframe@1.4.0))(devframe@1.4.0))(@devframes/hub@1.4.0(devframe@1.4.0))(devframe@1.4.0)
       '@vitejs/devtools-kit': 0.8.3(@devframes/agentic@1.4.0(devframe@1.4.0))(cac@7.1.0)
       cac: 7.1.0
-      devframe: 1.4.0(@devframes/agentic@1.4.0)(cac@7.1.0)
+      devframe: 1.4.0(@devframes/agentic@1.4.0(devframe@1.4.0))(cac@7.1.0)
       h3: 2.0.8
       local-pkg: 2.0.0
       nostics: 1.4.0
@@ -6001,7 +5996,7 @@ snapshots:
       '@devframes/agentic': 1.4.0(devframe@1.4.0)
       '@vue/devtools-kit': 9.0.0-rc.4
       cac: 7.1.0
-      devframe: 1.4.0(@devframes/agentic@1.4.0)(cac@7.1.0)
+      devframe: 1.4.0(@devframes/agentic@1.4.0(devframe@1.4.0))(cac@7.1.0)
       safe-stable-stringify: 3.0.1
       zod: 4.6.7
     transitivePeerDependencies:
@@ -6378,8 +6373,6 @@ snapshots:
 
   crossws@0.4.17: {}
 
-  cssesc@3.0.0: {}
-
   cssnano@9.9.0(postcss@8.5.34):
     dependencies:
       '@colordx/core': 7.5.0
@@ -6441,7 +6434,7 @@ snapshots:
       - ocache
       - srvx
 
-  devframe@1.4.0(@devframes/agentic@1.4.0)(cac@7.1.0):
+  devframe@1.4.0(@devframes/agentic@1.4.0(devframe@1.4.0))(cac@7.1.0):
     dependencies:
       crossws: 0.4.17
       h3: 2.0.8(crossws@0.4.17)
@@ -6635,7 +6628,7 @@ snapshots:
       eslint: 10.17.0
       natural-compare: 1.4.0
       nth-check: 2.1.1
-      postcss-selector-parser: 7.1.7
+      postcss-selector-parser: 7.2.1
       semver: 7.8.6
       vue-eslint-parser: 10.4.1(eslint@10.17.0)
       xml-name-validator: 5.0.0
@@ -7757,9 +7750,8 @@ snapshots:
       '@csstools/css-tokenizer': 4.0.3
       postcss: 8.5.34
 
-  postcss-selector-parser@7.1.7:
+  postcss-selector-parser@7.2.1:
     dependencies:
-      cssesc: 3.0.0
       util-deprecate: 1.0.2
 
   postcss-value-parser@4.2.0: {}
